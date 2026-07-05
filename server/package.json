@@ -1,0 +1,15 @@
+{
+  "name": "zineit-sync-api",
+  "version": "0.1.0",
+  "description": "Optional Phase-2 sync API scaffold for ZineIt (Express + PostgreSQL)",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "migrate": "node migrate.js"
+  },
+  "dependencies": {
+    "express": "^4.19.0",
+    "pg": "^8.11.0"
+  }
+}
