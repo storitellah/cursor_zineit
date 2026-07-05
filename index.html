@@ -1,0 +1,2395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZineIt — zine &amp; photobook builder · by Storitellah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Bebas+Neue&family=EB+Garamond&family=Space+Mono&family=Caveat&family=Permanent+Marker&family=Lora&family=Merriweather&family=Roboto&family=Open+Sans&family=Montserrat&family=Oswald&family=Raleway&family=Nunito&family=Poppins&family=Source+Serif+4&family=Libre+Baskerville&family=Cormorant+Garamond&family=Crimson+Text&family=DM+Serif+Display&family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Barlow+Condensed&family=Josefin+Sans&family=Karla&family=Work+Sans&family=Rubik&family=Fira+Sans&family=IBM+Plex+Sans&family=IBM+Plex+Mono&family=JetBrains+Mono&family=Courier+Prime&family=Special+Elite&family=Amatic+SC&family=Shadows+Into+Light&family=Patrick+Hand&family=Indie+Flower&family=Pacifico&family=Righteous&display=swap">
+<style id="pageStyle"></style>
+<style>
+/* ============ ZineIt v2.1 — colour system ============ */
+:root{
+  --bg:#f4f2ee; --panel:#ffffff; --ink:#1d1c1a; --ink-soft:#6b675f;
+  --line:#e3ded6; --canvas:#e9e6e0;
+  --accent:#e8543f;            /* brand coral   */
+  --c-photos:#d6336c;          /* pink          */
+  --c-templates:#e8890c;       /* orange        */
+  --c-text:#1971c2;            /* blue          */
+  --c-guides:#2f9e44;          /* green         */
+  --c-export:#7048e8;          /* purple        */
+  --c-backup:#0c8599;          /* teal          */
+  --c-page:#5f3dc4;
+  --warn:#e03131; --ok:#2b8a3e;
+  --sel:#1971c2;
+  --shadow:0 2px 10px rgba(30,25,15,.12);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:13px;color:var(--ink);background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
+  border-radius:6px;padding:4px 9px;line-height:1.25}
+button:hover{border-color:#bbb}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.tiny{padding:2px 6px;font-size:11px}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff}
+input[type=checkbox]{accent-color:var(--accent)}
+label{user-select:none}
+h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+
+/* ============ header ============ */
+#topbar{
+  display:flex;align-items:center;gap:10px;padding:7px 12px;background:var(--panel);
+  border-bottom:2px solid var(--ink);flex-wrap:wrap;z-index:40;
+}
+#brand{font-family:"Bebas Neue",Inter,sans-serif;font-size:22px;letter-spacing:.04em;color:var(--accent);white-space:nowrap}
+#brand small{font-family:Inter,sans-serif;font-size:10px;color:var(--ink-soft);letter-spacing:0;margin-left:6px}
+#brand a{color:inherit;text-decoration:none}
+#docTitle{font-weight:600;min-width:130px;flex:1;max-width:260px}
+#clock{font-family:"Space Mono",monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap}
+#saveStatus{font-size:11px;color:var(--ok);white-space:nowrap}
+#supportLinks{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+#supportLinks a{color:var(--c-backup);text-decoration:none;margin-left:6px}
+#backupReminder{display:none;background:#fff3bf;border:1px solid #f0c000;border-radius:6px;
+  padding:3px 8px;font-size:11px}
+#backupReminder.show{display:inline-block}
+
+/* ============ layout frame ============ */
+#appBody{flex:1;display:flex;min-height:0;position:relative}
+.panel{
+  width:228px;background:var(--panel);border-right:1px solid var(--line);
+  overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:12px;flex-shrink:0;
+}
+#toolsPanel{border-right:none;border-left:1px solid var(--line)}
+.section{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+.section>h3{padding-bottom:4px;border-bottom:2px solid currentColor;margin-bottom:8px}
+.sec-photos>h3{color:var(--c-photos)} .sec-templates>h3{color:var(--c-templates)}
+.sec-text>h3{color:var(--c-text)} .sec-guides>h3{color:var(--c-guides)}
+.sec-export>h3{color:var(--c-export)} .sec-backup>h3{color:var(--c-backup)}
+.sec-page>h3{color:var(--c-page)} .sec-el>h3{color:var(--sel)}
+.row{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.row label{font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+
+/* photo library */
+#photoDrop{border:2px dashed var(--c-photos);border-radius:8px;padding:14px 8px;text-align:center;
+  color:var(--c-photos);font-size:12px;cursor:pointer;background:#fff5f8}
+#photoDrop.over{background:#ffe3ec}
+#photoList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.lib-photo{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:grab;background:#eee}
+.lib-photo img{width:100%;height:64px;object-fit:cover;display:block;pointer-events:none}
+.lib-photo .del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;border:none;
+  border-radius:4px;font-size:10px;padding:0 4px;display:none}
+.lib-photo:hover .del{display:block}
+.lib-photo .nm{font-size:9px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ============ centre column ============ */
+#centre{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#tabsBar{display:flex;gap:0;background:var(--panel);border-bottom:1px solid var(--line);padding:0 10px}
+#tabsBar button{border:none;border-radius:0;background:none;padding:8px 14px;font-weight:600;color:var(--ink-soft);
+  border-bottom:3px solid transparent}
+#tabsBar button.active{color:var(--ink);border-bottom-color:var(--accent)}
+
+#toolbar{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+#toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
+#pageIndicator{font-family:"Space Mono",monospace;font-size:12px;min-width:120px;text-align:center}
+#zoomLabel{font-size:11px;color:var(--ink-soft);min-width:38px;text-align:center}
+#marginWarn{display:none;color:var(--warn);font-size:11px;font-weight:600}
+#marginWarn.show{display:inline}
+
+#canvasWrap{flex:1;overflow:auto;background:var(--canvas);position:relative;min-height:0}
+#stageOuter{min-width:100%;min-height:100%;display:flex;align-items:center;justify-content:center;padding:26px}
+#stage{transform-origin:top center;display:flex;gap:0;position:relative}
+
+/* pages */
+.page{
+  position:relative;background:#fff;box-shadow:var(--shadow);overflow:hidden;flex-shrink:0;
+}
+.page.left-page{border-right:none}
+.page.no-page{background:transparent;box-shadow:none}
+.fold-line{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed #b197fc;z-index:30;pointer-events:none}
+.guide{position:absolute;pointer-events:none;z-index:28}
+.guide.margin{border:1px solid rgba(47,158,68,.55)}
+.guide.safe{border:1px dashed rgba(25,113,194,.5)}
+.guide.bleed{border:1px solid rgba(224,49,49,.45)}
+.guide.gridlines{inset:0;
+  background-image:linear-gradient(to right,rgba(0,0,0,.05) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(0,0,0,.05) 1px,transparent 1px)}
+.page-num{position:absolute;bottom:4px;font-family:"Space Mono",monospace;font-size:9px;color:#555;z-index:29;pointer-events:none}
+.page-num.outer-left{left:6px}.page-num.outer-right{right:6px}
+
+/* elements */
+.el{position:absolute;cursor:grab;touch-action:none}
+.el.dragging{cursor:grabbing}
+.el .frame{position:absolute;inset:0;overflow:hidden;background:transparent}
+.el.photo-el .frame{background:#f1efe9}
+.el.photo-el.empty .frame{border:1.5px dashed #c8c2b6;display:flex;align-items:center;justify-content:center;
+  color:#b3ac9e;font-size:10px}
+.el img.ph{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.el .txt{width:100%;height:100%;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;pointer-events:none}
+.el.selected{outline:2px solid var(--sel);outline-offset:0;z-index:25}
+.el .warn-badge{display:none;position:absolute;top:-9px;left:-9px;background:var(--warn);color:#fff;
+  border-radius:50%;width:16px;height:16px;font-size:10px;line-height:16px;text-align:center;z-index:26}
+.el.margin-warn .warn-badge{display:block}
+.handle{position:absolute;width:10px;height:10px;background:#fff;border:1.5px solid var(--sel);
+  border-radius:2px;z-index:27;display:none}
+.el.selected .handle{display:block}
+.handle.nw{top:-5px;left:-5px;cursor:nwse-resize}   .handle.n{top:-5px;left:calc(50% - 5px);cursor:ns-resize}
+.handle.ne{top:-5px;right:-5px;cursor:nesw-resize}  .handle.e{top:calc(50% - 5px);right:-5px;cursor:ew-resize}
+.handle.se{bottom:-5px;right:-5px;cursor:nwse-resize}.handle.s{bottom:-5px;left:calc(50% - 5px);cursor:ns-resize}
+.handle.sw{bottom:-5px;left:-5px;cursor:nesw-resize}.handle.w{top:calc(50% - 5px);left:-5px;cursor:ew-resize}
+@media (pointer:coarse){
+  .handle{width:18px;height:18px}
+  .handle.nw{top:-9px;left:-9px}.handle.n{top:-9px;left:calc(50% - 9px)}
+  .handle.ne{top:-9px;right:-9px}.handle.e{top:calc(50% - 9px);right:-9px}
+  .handle.se{bottom:-9px;right:-9px}.handle.s{bottom:-9px;left:calc(50% - 9px)}
+  .handle.sw{bottom:-9px;left:-9px}.handle.w{top:calc(50% - 9px);left:-9px}
+}
+.crop-ghost{position:absolute;opacity:.35;pointer-events:none;z-index:24;max-width:none}
+.crop-readout{position:absolute;top:-22px;right:0;background:var(--ink);color:#fff;font-size:10px;
+  font-family:"Space Mono",monospace;padding:1px 5px;border-radius:4px;z-index:31;white-space:nowrap}
+.edit-chip{position:absolute;top:-26px;left:0;background:var(--sel);color:#fff;font-size:11px;border:none;
+  border-radius:5px;padding:2px 8px;z-index:31;display:none}
+body.is-mobile .el.selected .edit-chip{display:block}
+.drop-target{outline:3px solid var(--c-photos) !important}
+
+/* ============ timeline ============ */
+#timelineWrap{background:var(--panel);border-top:1px solid var(--line);padding:8px 10px;overflow-x:auto;flex-shrink:0}
+#timeline{display:flex;gap:14px;align-items:flex-end;min-height:126px}
+.tl-spread{display:flex;flex-direction:column;gap:3px}
+.tl-spread-label{font-size:9px;color:var(--ink-soft);text-align:center;font-family:"Space Mono",monospace}
+.tl-pages{display:flex;gap:2px;background:#f0ede7;padding:3px;border-radius:6px}
+.tl-page{position:relative;width:72px;cursor:pointer;border:2px solid transparent;border-radius:4px;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);flex-shrink:0}
+.tl-page.cur{border-color:var(--sel)}
+.tl-page.dragover{border-color:var(--c-templates)}
+.tl-thumb{width:100%;height:96px;overflow:hidden;position:relative;border-radius:3px;background:#fff}
+.tl-thumb .mini{transform-origin:top left;position:absolute;top:0;left:0}
+.tl-num{font-size:9px;text-align:center;font-family:"Space Mono",monospace;color:var(--ink-soft);padding:1px 0}
+.tl-flags{position:absolute;top:1px;right:2px;display:flex;gap:1px;font-size:9px;z-index:5}
+.tl-flags span{background:rgba(255,255,255,.9);border-radius:3px;padding:0 2px;border:1px solid var(--line)}
+.tl-flags .f-empty{color:var(--warn);font-weight:700}
+.tl-flags .f-spread{color:var(--c-page)} .tl-flags .f-photo{color:var(--c-photos)}
+.tl-flags .f-text{color:var(--c-text)} .tl-flags .f-audio{color:var(--c-backup)}
+
+/* ============ text editor tab ============ */
+#textView{display:none;flex:1;overflow:auto;padding:16px;background:var(--bg)}
+#textView.active{display:block}
+#layoutView{display:flex;flex-direction:column;flex:1;min-height:0}
+#layoutView.hidden{display:none}
+.te-table{width:100%;max-width:900px;margin:0 auto;border-collapse:collapse;background:#fff;
+  border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.te-table th{background:var(--c-text);color:#fff;font-size:11px;text-align:left;padding:6px 8px}
+.te-table td{border-top:1px solid var(--line);padding:6px 8px;vertical-align:top;font-size:12px}
+.te-table textarea{width:100%;min-height:34px;resize:vertical}
+.te-status{font-size:10px;white-space:nowrap}
+.te-status.saved{color:var(--ok)} .te-status.editing{color:var(--c-templates)}
+.te-role{display:inline-block;background:#e7f0fa;color:var(--c-text);border-radius:4px;padding:1px 6px;font-size:10px}
+
+/* ============ modals ============ */
+.modal-back{display:none;position:fixed;inset:0;background:rgba(20,17,12,.55);z-index:90;
+  align-items:center;justify-content:center;padding:16px}
+.modal-back.open{display:flex}
+.modal{background:#fff;border-radius:10px;max-width:860px;width:100%;max-height:92vh;overflow:auto;
+  padding:16px;box-shadow:0 8px 40px rgba(0,0,0,.35)}
+.modal h2{margin:0 0 10px;font-size:16px}
+#lightbox{display:none;position:fixed;inset:0;background:rgba(10,10,10,.92);z-index:95;
+  align-items:center;justify-content:center;cursor:zoom-out}
+#lightbox.open{display:flex}
+#lightbox img{max-width:94vw;max-height:94vh;object-fit:contain}
+
+/* fullscreen preview */
+#fsOverlay{display:none;position:fixed;inset:0;background:#141210;z-index:96;flex-direction:column}
+#fsOverlay.open{display:flex}
+#fsStageWrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#fsStage{display:flex;transform-origin:center center}
+#fsBar{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;color:#ddd}
+#fsBar button{background:#2a2723;border-color:#444;color:#eee;font-size:16px;padding:4px 14px}
+#fsIndicator{font-family:"Space Mono",monospace;font-size:12px}
+#fsClose{position:absolute;top:10px;right:12px;background:#2a2723;border-color:#444;color:#eee}
+
+/* mini-zine print dialog */
+#miniPreviewBox{background:#dcd8d0;border-radius:8px;padding:14px;display:flex;justify-content:center;overflow:auto}
+#miniSheet{position:relative;background:#fff;box-shadow:var(--shadow)}
+#miniSheet .impo-panel{position:absolute;overflow:hidden;background:#fff}
+#miniSheet .impo-panel.rot{transform:rotate(180deg)}
+.fold-mark{position:absolute;border-color:#888 !important;pointer-events:none;z-index:40}
+.fold-mark.v{border-left:1px dashed #888;width:0}
+.fold-mark.h{border-top:1px dashed #888;height:0}
+.tick{position:absolute;background:#333;z-index:41}
+.cut-mark{position:absolute;border-top:2px solid #d6336c;z-index:42}
+.cut-mark::before{content:"✂";position:absolute;left:-4px;top:-9px;color:#d6336c;font-size:12px}
+#miniWarn{display:none;background:#ffe3e3;border:1px solid var(--warn);color:#a00;border-radius:6px;
+  padding:6px 8px;font-size:12px;margin-top:8px}
+#miniWarn.show{display:block}
+
+/* restore modal */
+#restoreInfo{background:#f6f4ef;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;
+  font-family:"Space Mono",monospace;white-space:pre-wrap}
+
+/* ============ print ============ */
+#printRoot,#impoRoot{display:none}
+@media print{
+  body>*{display:none !important}
+  body{overflow:visible;background:#fff}
+  body.print-pages #printRoot{display:block !important}
+  body.print-impo #impoRoot{display:block !important}
+  .print-page{page-break-after:always;position:relative;overflow:hidden;background:#fff}
+  .print-page:last-child{page-break-after:auto}
+  #impoSheetP{position:relative;overflow:hidden;background:#fff}
+}
+
+/* ============ mobile (breakpoint 820px) ============ */
+#mToolbar{display:none}
+#fabEdit{display:none}
+@media (max-width:820px){
+  body{font-size:14px}
+  #topbar{gap:6px;padding:6px 8px}
+  #supportLinks,#clock{display:none}
+  .panel{
+    position:fixed;top:0;bottom:56px;left:0;z-index:70;width:min(84vw,320px);
+    transform:translateX(-105%);transition:transform .22s ease;box-shadow:4px 0 24px rgba(0,0,0,.25);
+  }
+  #toolsPanel{left:auto;right:0;transform:translateX(105%);box-shadow:-4px 0 24px rgba(0,0,0,.25)}
+  body.drawer-photos #photosPanel{transform:translateX(0)}
+  body.drawer-tools #toolsPanel{transform:translateX(0)}
+  #timelineWrap{
+    position:fixed;left:0;right:0;bottom:56px;z-index:69;transform:translateY(110%);
+    transition:transform .22s ease;max-height:44vh;box-shadow:0 -4px 24px rgba(0,0,0,.25);
+  }
+  body.drawer-timeline #timelineWrap{transform:translateY(0)}
+  #mToolbar{
+    display:flex;position:fixed;left:0;right:0;bottom:0;height:56px;background:var(--ink);z-index:80;
+  }
+  #mToolbar button{
+    flex:1;border:none;border-radius:0;background:none;color:#cfc9bf;font-size:11px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  }
+  #mToolbar button .ic{font-size:17px}
+  #mToolbar button.on{color:#fff;background:rgba(255,255,255,.12)}
+  #appBody{padding-bottom:56px}
+  #toolbar{overflow-x:auto;flex-wrap:nowrap}
+  #stageOuter{padding:10px}
+  #centre{min-width:100vw}
+}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div id="brand">ZINEIT<small>by <a href="https://storitellah.com" target="_blank" rel="noopener">Storitellah</a></small></div>
+  <input id="docTitle" type="text" value="Untitled Zine" aria-label="Project title">
+  <select id="kindSel" aria-label="Project kind">
+    <option value="zine">Zine</option>
+    <option value="photobook">Photobook</option>
+  </select>
+  <select id="formatSel" aria-label="Format"></select>
+  <span id="saveStatus">Saved ✓</span>
+  <span id="backupReminder">⏰ Last backup &gt; 24 h ago — save a .bak!</span>
+  <span id="clock"></span>
+  <span id="supportLinks">Support:
+    <a href="https://ko-fi.com/kiberastories" target="_blank" rel="noopener">Ko-fi</a>
+    <a href="https://www.patreon.com/c/kiberastories" target="_blank" rel="noopener">Patreon</a>
+    <a>M-Pesa 0711 254 986</a>
+  </span>
+</header>
+
+<div id="appBody">
+
+  <!-- =========== left: photo library =========== -->
+  <aside class="panel" id="photosPanel">
+    <div class="section sec-photos">
+      <h3>Photos</h3>
+      <div id="photoDrop">Drop photos here<br>or click to browse<br><small>full resolution kept</small></div>
+      <input id="photoInput" type="file" accept="image/*" multiple hidden>
+      <div id="photoList"></div>
+    </div>
+    <div class="section sec-backup">
+      <h3>Backup — local only</h3>
+      <div class="row"><button id="btnBackup" class="primary">Save backup (.bak)</button></div>
+      <div class="row"><button id="btnRestore">Restore from .bak</button>
+        <input id="restoreFile" type="file" accept=".bak,application/json" hidden></div>
+      <div class="row" style="font-size:11px;color:var(--ink-soft)">Autosaves continuously.<br>Ctrl/Cmd+S = quick .bak.<br>Every backup is test-restored before download.</div>
+    </div>
+  </aside>
+
+  <!-- =========== centre =========== -->
+  <main id="centre">
+    <nav id="tabsBar">
+      <button id="tabLayout" class="active">Layout</button>
+      <button id="tabText">Text Editor</button>
+    </nav>
+
+    <div id="layoutView">
+      <div id="toolbar">
+        <button id="btnPrevSpread" title="Previous spread">⏮</button>
+        <button id="btnPrevPage" title="Previous page">◀</button>
+        <span id="pageIndicator"></span>
+        <button id="btnNextPage" title="Next page">▶</button>
+        <button id="btnNextSpread" title="Next spread">⏭</button>
+        <span class="sep"></span>
+        <button id="btnViewSingle" title="Single page view">Single</button>
+        <button id="btnViewSpread" title="Facing-spread view">Spread</button>
+        <span class="sep"></span>
+        <button id="btnZoomFit" title="Fit to screen">Fit</button>
+        <button id="btnZoom100" title="Actual size">100%</button>
+        <button id="btnZoomOut" title="Zoom out">−</button>
+        <span id="zoomLabel">—</span>
+        <button id="btnZoomIn" title="Zoom in">+</button>
+        <span class="sep"></span>
+        <button id="btnPanMode" title="Pan mode — drag inside a photo to reframe it">✋ Pan</button>
+        <label><input type="checkbox" id="chkPageNumsPreview" checked> Nums</label>
+        <button id="btnFullscreen" title="Fullscreen preview">⛶ Full</button>
+        <span id="marginWarn">⚠ photo crosses the margins</span>
+      </div>
+
+      <div id="canvasWrap">
+        <div id="stageOuter"><div id="stage"></div></div>
+      </div>
+
+      <div id="timelineWrap"><div id="timeline"></div></div>
+    </div>
+
+    <div id="textView">
+      <table class="te-table">
+        <thead><tr>
+          <th>Page</th><th>Spread</th><th>Type</th><th style="width:55%">Text</th><th></th><th>Status</th>
+        </tr></thead>
+        <tbody id="textRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- =========== right: tools =========== -->
+  <aside class="panel" id="toolsPanel">
+    <div class="section sec-page">
+      <h3>Pages</h3>
+      <div class="row">
+        <button id="btnAddPage" class="tiny">+ Add spread</button>
+        <button id="btnDelPage" class="tiny">− Remove page</button>
+      </div>
+      <div class="row">
+        <label>Audio note (editor-only):</label>
+        <input id="audioInput" type="file" accept="audio/*" hidden>
+        <button id="btnAudio" class="tiny">♪ Attach</button>
+        <button id="btnAudioPlay" class="tiny" style="display:none">▶</button>
+        <button id="btnAudioDel" class="tiny" style="display:none">✕</button>
+      </div>
+    </div>
+
+    <div class="section sec-templates">
+      <h3>Page templates</h3>
+      <div class="grid2">
+        <button class="tiny tpl" data-tpl="bleed">Full bleed</button>
+        <button class="tiny tpl" data-tpl="single">Single</button>
+        <button class="tiny tpl" data-tpl="two-v">Two-up ▤</button>
+        <button class="tiny tpl" data-tpl="two-h">Two-up ▥</button>
+        <button class="tiny tpl" data-tpl="grid4">Four grid</button>
+      </div>
+      <div class="row"><label><input type="checkbox" id="chkKeepAspect" checked> Keep original aspect ratio</label></div>
+    </div>
+
+    <div class="section sec-text">
+      <h3>Text</h3>
+      <div class="row">
+        <select id="textRole"></select>
+        <button id="btnAddText" class="tiny">+ Add</button>
+      </div>
+      <div class="row">
+        <button id="btnAddTitleCover" class="tiny">Add title to cover</button>
+      </div>
+      <div class="row">
+        <button id="btnStampDate" class="tiny">📅 Date</button>
+        <button id="btnStampTime" class="tiny">🕒 Time</button>
+        <button id="btnStampBoth" class="tiny">📅🕒 Both</button>
+      </div>
+    </div>
+
+    <div class="section sec-el" id="selSection" style="display:none">
+      <h3>Selected element</h3>
+      <div id="selPhotoCtl">
+        <div class="row">
+          <button id="btnFit" class="tiny">Fit</button>
+          <button id="btnFill" class="tiny">Fill</button>
+          <button id="btnCentre" class="tiny">Centre</button>
+        </div>
+        <div class="row">
+          <button id="btnResetCrop" class="tiny">Reset crop</button>
+          <button id="btnResetFrame" class="tiny">Reset frame</button>
+        </div>
+        <div class="row"><button id="btnSpreadToggle" class="tiny">⇔ Make double-page spread</button></div>
+        <div class="row"><label>Gutter bleed <input type="checkbox" id="chkGutterBleed"></label></div>
+      </div>
+      <div id="selTextCtl">
+        <div class="row"><select id="fontSel" style="max-width:100%"></select></div>
+        <div class="row">
+          <input id="fontSize" type="number" min="5" max="120" step="1" style="width:56px" title="Size (pt)">
+          <select id="fontWeight" style="width:70px">
+            <option value="400">Reg</option><option value="600">Semi</option><option value="700">Bold</option>
+          </select>
+          <select id="fontAlign" style="width:64px">
+            <option value="left">Left</option><option value="center">Ctr</option><option value="right">Right</option>
+          </select>
+          <input id="fontColor" type="color" value="#1d1c1a" title="Colour" style="width:36px;padding:1px">
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnDup" class="tiny">Duplicate</button>
+        <button id="btnFwd" class="tiny">Forward</button>
+        <button id="btnBack" class="tiny">Backward</button>
+        <button id="btnDelEl" class="tiny" style="color:var(--warn)">Delete</button>
+      </div>
+    </div>
+
+    <div class="section sec-guides">
+      <h3>Margins &amp; guides</h3>
+      <div class="row"><label>Margin
+        <select id="marginSel">
+          <option value="0.125">⅛″</option><option value="0.25" selected>¼″</option>
+          <option value="0.375">⅜″</option><option value="0.5">½″</option>
+        </select></label></div>
+      <div class="grid2">
+        <label><input type="checkbox" id="gMargin" checked> Margins</label>
+        <label><input type="checkbox" id="gSafe"> Safe area</label>
+        <label><input type="checkbox" id="gBleed"> Bleed</label>
+        <label><input type="checkbox" id="gFold" checked> Centre fold</label>
+        <label><input type="checkbox" id="gGrid"> Grid ⅛″</label>
+        <label><input type="checkbox" id="gSnap" checked> Snap</label>
+      </div>
+      <div class="row"><label><input type="checkbox" id="chkBleedMode"> Bleed mode (allow ⅛″ spill past trim)</label></div>
+    </div>
+
+    <div class="section sec-export">
+      <h3>Export &amp; print</h3>
+      <div class="row"><button id="btnPDF" class="primary">Download PDF</button>
+        <button id="btnPrint">Print</button></div>
+      <div class="row"><button id="btnMiniPrint">🗞 Mini-zine print…</button></div>
+      <div class="row"><label><input type="checkbox" id="chkPageNumsPrint"> Page numbers in print</label></div>
+      <div class="row" style="font-size:11px;color:var(--ink-soft)">In the print dialog: Save as PDF, margins <b>None</b>, scale <b>100%</b>, background graphics <b>on</b>.</div>
+    </div>
+  </aside>
+</div>
+
+<!-- =========== mobile toolbar =========== -->
+<nav id="mToolbar">
+  <button id="mPhotos"><span class="ic">🖼</span>Photos</button>
+  <button id="mTools"><span class="ic">🛠</span>Tools</button>
+  <button id="mTimeline"><span class="ic">▦</span>Timeline</button>
+  <button id="mText"><span class="ic">T</span>Text</button>
+  <button id="mFull"><span class="ic">⛶</span>Full</button>
+</nav>
+
+<!-- =========== fullscreen preview =========== -->
+<div id="fsOverlay">
+  <button id="fsClose">✕ Esc</button>
+  <div id="fsStageWrap"><div id="fsStage"></div></div>
+  <div id="fsBar">
+    <button id="fsPrev">‹</button>
+    <span id="fsIndicator"></span>
+    <button id="fsNext">›</button>
+  </div>
+</div>
+
+<!-- =========== lightbox =========== -->
+<div id="lightbox"><img alt=""></div>
+
+<!-- =========== mini-zine print modal =========== -->
+<div class="modal-back" id="miniModal">
+  <div class="modal">
+    <h2>🗞 Mini-zine print — one-sheet imposition</h2>
+    <div class="row">
+      <label><input type="radio" name="miniPaper" value="letter" checked> US Letter</label>
+      <label><input type="radio" name="miniPaper" value="a4"> A4</label>
+      <span class="sep"></span>
+      <label><input type="checkbox" id="miniFit" checked> Fit to paper</label>
+      <label><input type="checkbox" id="miniMargin"> ¼″ paper margin</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="miniFold" checked> Fold marks</label>
+      <label><input type="checkbox" id="miniCut" checked> Cut mark</label>
+      <label><input type="checkbox" id="miniNums"> Page numbers</label>
+      <span id="miniScaleLabel" style="font-family:'Space Mono',monospace;font-size:11px"></span>
+    </div>
+    <div id="miniPreviewBox"><div id="miniSheet"></div></div>
+    <div id="miniWarn">⚠ At 100% the 11 × 8.5″ sheet clips on A4 — enable <b>Fit to paper</b> (prints at 97.3%).</div>
+    <div class="row" style="margin-top:10px;font-size:12px;color:var(--ink-soft)">
+      Fold in half (long edge), half again, half again; unfold, cut along the ✂ mark between the middle panels; refold into an 8-page booklet. Aspect ratios are always preserved — the sheet scales uniformly.
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button id="miniCancel">Close</button>
+      <button id="miniGo" class="primary">Print / Save as PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========== restore modal =========== -->
+<div class="modal-back" id="restoreModal">
+  <div class="modal" style="max-width:460px">
+    <h2>Restore from backup</h2>
+    <div id="restoreInfo"></div>
+    <p style="font-size:12px;color:var(--warn)">This replaces your current project. Your current work has been autosaved but will be overwritten.</p>
+    <div class="row" style="justify-content:flex-end">
+      <button id="restoreCancel">Cancel</button>
+      <button id="restoreGo" class="primary">Replace &amp; restore</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========== print DOM roots =========== -->
+<div id="printRoot"></div>
+<div id="impoRoot"><div id="impoSheetP"></div></div>
+
+<script>
+/* =====================================================================
+   ZineIt v2.1 — by Storitellah (storitellah.com)
+   Fully local zine & photobook builder. No server, no uploads.
+   ===================================================================== */
+(function(){
+'use strict';
+
+/* ---------------- constants ---------------- */
+const DPI = 96;                       // CSS px per inch at 100% zoom
+const BLEED = 0.125;                  // ⅛″
+const MOBILE_BP = 820;                // px — read from window.innerWidth (jsdom-testable)
+const AUTOSAVE_KEY = 'zineit.autosave.v2';
+const V1_KEY = 'zineit.autosave.v1';
+
+const FORMATS = {
+  zine: {
+    mini:    {label:'Mini zine — 8-page one-sheet (2.75×4.25″)', w:2.75, h:4.25, fixedPages:8},
+    quarter: {label:'Quarter zine (4.25×5.5″)',  w:4.25, h:5.5},
+    half:    {label:'Half-letter zine (5.5×8.5″)', w:5.5,  h:8.5},
+    a5:      {label:'A5 zine (148×210 mm)',      w:5.827, h:8.268},
+  },
+  photobook: {
+    sq8:  {label:'8×8″ square',      w:8,     h:8},
+    p810: {label:'8×10″ portrait',   w:8,     h:10},
+    l108: {label:'10×8″ landscape',  w:10,    h:8},
+    a4:   {label:'A4 portrait',      w:8.268, h:11.693},
+  }
+};
+
+const ROLES = [
+  ['title','Zine title'],['pageTitle','Page title'],['caption','Caption'],['quote','Quote'],
+  ['participantName','Participant name'],['participantBio','Participant bio'],
+  ['reflection','Reflection'],['projectNote','Project note'],['credits','Credits'],
+  ['backCover','Back cover text'],['copyright','Copyright text'],
+  ['pageNumber','Page number text'],['custom','Custom block']
+];
+const ROLE_DEFAULTS = {
+  title:{size:28,weight:'700',text:'Zine title'}, pageTitle:{size:18,weight:'600',text:'Page title'},
+  caption:{size:9,weight:'400',text:'Caption'}, quote:{size:14,weight:'400',text:'“Quote”'},
+  participantName:{size:12,weight:'600',text:'Participant name'},
+  participantBio:{size:9,weight:'400',text:'Participant bio'},
+  reflection:{size:10,weight:'400',text:'Reflection'}, projectNote:{size:9,weight:'400',text:'Project note'},
+  credits:{size:9,weight:'400',text:'Credits'}, backCover:{size:10,weight:'400',text:'Back cover text'},
+  copyright:{size:7,weight:'400',text:'© '+(new Date().getFullYear())+' — all rights reserved'},
+  pageNumber:{size:8,weight:'400',text:'1'}, custom:{size:11,weight:'400',text:'Text'}
+};
+
+/* 40 Google Fonts, each with an offline system-stack fallback */
+const FONTS = [
+  ['Inter','sans-serif'],['Playfair Display','Georgia,serif'],['Bebas Neue','Impact,sans-serif'],
+  ['EB Garamond','Garamond,serif'],['Space Mono','Courier New,monospace'],['Caveat','cursive'],
+  ['Permanent Marker','cursive'],['Lora','Georgia,serif'],['Merriweather','Georgia,serif'],
+  ['Roboto','Arial,sans-serif'],['Open Sans','Arial,sans-serif'],['Montserrat','Arial,sans-serif'],
+  ['Oswald','Arial Narrow,sans-serif'],['Raleway','Arial,sans-serif'],['Nunito','Arial,sans-serif'],
+  ['Poppins','Arial,sans-serif'],['Source Serif 4','Georgia,serif'],['Libre Baskerville','Baskerville,serif'],
+  ['Cormorant Garamond','Garamond,serif'],['Crimson Text','Georgia,serif'],
+  ['DM Serif Display','Georgia,serif'],['Abril Fatface','Georgia,serif'],['Anton','Impact,sans-serif'],
+  ['Archivo Black','Arial Black,sans-serif'],['Barlow Condensed','Arial Narrow,sans-serif'],
+  ['Josefin Sans','Arial,sans-serif'],['Karla','Arial,sans-serif'],['Work Sans','Arial,sans-serif'],
+  ['Rubik','Arial,sans-serif'],['Fira Sans','Arial,sans-serif'],['IBM Plex Sans','Arial,sans-serif'],
+  ['IBM Plex Mono','Courier New,monospace'],['JetBrains Mono','Courier New,monospace'],
+  ['Courier Prime','Courier New,monospace'],['Special Elite','Courier New,monospace'],
+  ['Amatic SC','cursive'],['Shadows Into Light','cursive'],['Patrick Hand','cursive'],
+  ['Indie Flower','cursive'],['Pacifico','cursive']
+];
+function fontStack(name){ const f=FONTS.find(f=>f[0]===name); return f? `"${f[0]}",${f[1]}` : 'Inter,sans-serif'; }
+
+/* mini-zine imposition — authored on a fixed 11×8.5″ design sheet.
+   Bottom row L→R then top row (rotated 180°) L→R. Page numbers are 1-based. */
+const IMPO_SHEET = {w:11, h:8.5, cols:4, rows:2, panelW:2.75, panelH:4.25};
+const IMPO_ORDER = { bottom:[6,7,8,1], top:[5,4,3,2] };   // top row printed upside-down
+const PAPERS = { letter:{label:'US Letter', w:11, h:8.5}, a4:{label:'A4', w:11.693, h:8.268} };
+
+/* ---------------- tiny helpers ---------------- */
+const $ = id => document.getElementById(id);
+let _uid = 0;
+const uid = () => 'z' + (++_uid) + '_' + Math.random().toString(36).slice(2,8);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const deep = o => JSON.parse(JSON.stringify(o));
+
+/* ---------------- document model ---------------- */
+function newPage(){ return {id:uid(), els:[], audio:null}; }
+
+function newDoc(kind='zine', format='half'){
+  const spec = FORMATS[kind][format];
+  const n = spec.fixedPages || 4;             // front cover + interiors + back cover
+  const pages = []; for(let i=0;i<n;i++) pages.push(newPage());
+  return {
+    app:'ZineIt', version:2, title:'Untitled Zine',
+    kind, format,
+    pages,
+    photos:[],                                // {id,name,dataUrl,w,h}
+    settings:{
+      margin:0.25, keepAspect:true, snap:true, bleedMode:false,
+      gMargin:true, gSafe:false, gBleed:false, gFold:true, gGrid:false,
+      pageNumsPreview:true, pageNumsPrint:false,
+    },
+    createdAt:Date.now(), lastBackupAt:null, savedAt:null,
+  };
+}
+
+/* v1 → v2 migration: v1 docs had no version field, no spread flags,
+   no page audio, no settings.bleedMode / page-number toggles. */
+function migrateDoc(d){
+  if(!d || typeof d!=='object') return null;
+  if(!d.version || d.version < 2){
+    d.version = 2;
+    d.app = 'ZineIt';
+    d.photos = d.photos || [];
+    d.settings = Object.assign(newDoc().settings, d.settings||{});
+    (d.pages||[]).forEach(p=>{
+      p.id = p.id || uid();
+      p.audio = p.audio || null;
+      p.els = (p.els||[]).map(el=>{
+        if(el.spread===undefined) el.spread=false;
+        if(el.type==='photo' && el.gutterBleed===undefined) el.gutterBleed=false;
+        if(el.type==='photo' && el.repositioned===undefined) el.repositioned=false;
+        return el;
+      });
+    });
+  }
+  return d;
+}
+
+let doc = newDoc();
+const state = {
+  cur:0,                    // current page index
+  view:'spread',            // 'single' | 'spread'
+  zoom:1, zoomMode:'fit',   // 'fit' | 'manual'
+  sel:null,                 // {pi, elId}
+  panMode:false,
+  tab:'layout',
+  fullscreen:false,
+  fsCur:0,
+  isMobile:false,
+};
+
+const fmt = () => FORMATS[doc.kind][doc.format];
+const pageW = () => fmt().w;
+const pageH = () => fmt().h;
+const isCover = pi => pi===0 || pi===doc.pages.length-1;
+
+/* ---------------- spreads ----------------
+   Front cover sits alone on the right ({left:null,right:0}); interiors pair up;
+   the back cover sits alone on the left. Painting code must survive null halves
+   (the v2.0 timeline crash was a null left page on the cover spread). */
+function spreadsOf(n){
+  const s=[{left:null,right:0}];
+  let i=1;
+  while(i<n-1){
+    if(i+1<n-1){ s.push({left:i,right:i+1}); i+=2; }
+    else { s.push({left:i,right:null}); i+=1; }
+  }
+  if(n>1) s.push({left:n-1,right:null});
+  return s;
+}
+function spreadIndexOf(pi){
+  const sps=spreadsOf(doc.pages.length);
+  for(let i=0;i<sps.length;i++) if(sps[i].left===pi||sps[i].right===pi) return i;
+  return 0;
+}
+function spreadOf(pi){ return spreadsOf(doc.pages.length)[spreadIndexOf(pi)]; }
+function pageSide(pi){ const sp=spreadOf(pi); return sp.left===pi?'left':'right'; }
+/* interior facing pair (both halves non-null)? */
+function interiorPair(pi){
+  const sp=spreadOf(pi);
+  return (sp.left!==null && sp.right!==null) ? sp : null;
+}
+
+/* ---------------- persistence ---------------- */
+let saveTimer=null;
+function markDirty(){
+  $('saveStatus').textContent='Saving…';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveNow, 400);
+}
+function saveNow(){
+  doc.savedAt = Date.now();
+  try{ localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(doc)); }catch(e){ /* quota — .bak still works */ }
+  $('saveStatus').textContent='Saved ✓';
+}
+function loadAutosave(){
+  try{
+    const v2 = localStorage.getItem(AUTOSAVE_KEY);
+    if(v2) return migrateDoc(JSON.parse(v2));
+    const v1 = localStorage.getItem(V1_KEY);
+    if(v1){ const m = migrateDoc(JSON.parse(v1)); if(m) saveNow(); return m; }
+  }catch(e){}
+  return null;
+}
+
+/* ---------------- backup (.bak) ---------------- */
+function backupPayload(){
+  return JSON.stringify({app:'ZineIt', version:2, savedAt:Date.now(), doc});
+}
+/* validate the exact bytes that will be written — a test restore */
+function validateBackup(text){
+  let o;
+  try{ o = JSON.parse(text); }catch(e){ return {ok:false, error:'Not valid JSON'}; }
+  const d = o && o.doc;
+  if(!o || o.app!=='ZineIt' || !d) return {ok:false, error:'Not a ZineIt backup'};
+  if(!Array.isArray(d.pages) || d.pages.length<1) return {ok:false, error:'Backup has no pages'};
+  for(const p of d.pages){ if(!Array.isArray(p.els)) return {ok:false, error:'Corrupt page data'}; }
+  if(!Array.isArray(d.photos)) return {ok:false, error:'Corrupt photo library'};
+  if(typeof d.title!=='string') return {ok:false, error:'Corrupt title'};
+  return {ok:true, doc:migrateDoc(d), savedAt:o.savedAt};
+}
+function makeBackup(){
+  const bytes = backupPayload();
+  const test = validateBackup(bytes);          // verified restore BEFORE download
+  if(!test.ok){ alert('Backup failed verification: '+test.error); return null; }
+  doc.lastBackupAt = Date.now(); markDirty(); checkBackupReminder();
+  try{
+    const blob = new Blob([bytes], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (doc.title||'zine').replace(/[^\w\- ]+/g,'').trim().replace(/ +/g,'-') + '.bak';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>{ try{URL.revokeObjectURL(a.href);}catch(e){} }, 4000);
+  }catch(e){ /* jsdom / restricted env */ }
+  return bytes;
+}
+function checkBackupReminder(){
+  const last = doc.lastBackupAt || doc.createdAt;
+  const stale = (Date.now()-last) > 24*3600*1000;
+  $('backupReminder').classList.toggle('show', stale);
+  return stale;
+}
+
+/* ---------------- photos ---------------- */
+function getPhoto(id){ return doc.photos.find(p=>p.id===id) || null; }
+function addPhoto(name, dataUrl, w, h){
+  const p = {id:uid(), name, dataUrl, w:w||0, h:h||0};
+  doc.photos.push(p);
+  if(!p.w || !p.h){
+    try{
+      const img = new Image();
+      img.onload = ()=>{ p.w=img.naturalWidth; p.h=img.naturalHeight; markDirty(); renderAll(); };
+      img.src = dataUrl;
+    }catch(e){}
+  }
+  markDirty(); renderLibrary();
+  return p;
+}
+function importFiles(files){
+  Array.from(files||[]).forEach(f=>{
+    if(!/^image\//.test(f.type)) return;
+    const r = new FileReader();
+    r.onload = ()=> addPhoto(f.name, r.result);
+    r.readAsDataURL(f);                       // originals kept at full resolution
+  });
+}
+
+/* ---------------- elements ---------------- */
+function newPhotoEl(x,y,w,h,photoId){
+  return {id:uid(), type:'photo', x,y,w,h, photoId:photoId||null,
+          ix:0, iy:0, s:0, spread:false, gutterBleed:false, repositioned:false};
+}
+function newTextEl(role, x, y, w, h){
+  const d = ROLE_DEFAULTS[role] || ROLE_DEFAULTS.custom;
+  return {id:uid(), type:'text', role, text:d.text, x,y,w,h,
+          font:'Inter', size:d.size, weight:d.weight, align:'left', color:'#1d1c1a', spread:false};
+}
+function findEl(elId){
+  for(let pi=0;pi<doc.pages.length;pi++){
+    const el = doc.pages[pi].els.find(e=>e.id===elId);
+    if(el) return {el, pi};
+  }
+  return null;
+}
+function elSpan(el){ return el.spread ? 2*pageW() : pageW(); }
+
+/* image geometry: image drawn at (el.ix, el.iy) inches from the frame origin,
+   at s inches per source pixel — one scale for both axes, so it can crop but
+   NEVER stretch. */
+function imgRect(el){
+  const p = getPhoto(el.photoId);
+  if(!p || !p.w || !p.h) return null;
+  return {x:el.ix, y:el.iy, w:p.w*el.s, h:p.h*el.s, pw:p.w, ph:p.h};
+}
+function setCover(el, mode){         // mode: 'fill' | 'fit'
+  const p = getPhoto(el.photoId); if(!p||!p.w||!p.h) return;
+  const sw = el.w/p.w, sh = el.h/p.h;
+  el.s = mode==='fill' ? Math.max(sw,sh) : Math.min(sw,sh);
+  el.ix = (el.w - p.w*el.s)/2;
+  el.iy = (el.h - p.h*el.s)/2;
+  el.repositioned = false;
+}
+function centrePhoto(el){
+  const r = imgRect(el); if(!r) return;
+  el.ix = (el.w - r.w)/2; el.iy = (el.h - r.h)/2; el.repositioned=false;
+}
+function resetCrop(el){ setCover(el,'fill'); }
+function resetFrame(el){
+  const m = doc.settings.margin, W = elSpan(el);
+  el.x=m; el.y=m; el.w=W-2*m; el.h=pageH()-2*m;
+  setCover(el,'fill');
+}
+function clampPan(el){
+  const r = imgRect(el); if(!r) return;
+  // never leave a gap on an axis the image can cover
+  if(r.w >= el.w) el.ix = clamp(el.ix, el.w - r.w, 0);
+  else el.ix = (el.w - r.w)/2;
+  if(r.h >= el.h) el.iy = clamp(el.iy, el.h - r.h, 0);
+  else el.iy = (el.h - r.h)/2;
+}
+function cropPercent(el){
+  const r = imgRect(el); if(!r) return 0;
+  const vx = Math.max(0, Math.min(el.w, r.x+r.w) - Math.max(0, r.x));
+  const vy = Math.max(0, Math.min(el.h, r.y+r.h) - Math.max(0, r.y));
+  const vis = (vx*vy)/(r.w*r.h);
+  return Math.round(100*(1-clamp(vis,0,1)));
+}
+
+/* ---------------- clamping, snapping, margins ----------------
+   With bleed mode OFF nothing may pass the trim edge — ever.
+   With bleed mode ON elements may spill exactly ⅛″ past trim. */
+function maxSpill(){ return doc.settings.bleedMode ? BLEED : 0; }
+function clampEl(el, spreadSpace){
+  const spill = maxSpill();
+  const W = (spreadSpace || el.spread) ? 2*pageW() : pageW();
+  const H = pageH();
+  el.w = Math.max(0.25, Math.min(el.w, W + 2*spill));
+  el.h = Math.max(0.25, Math.min(el.h, H + 2*spill));
+  el.x = clamp(el.x, -spill, W + spill - el.w);
+  el.y = clamp(el.y, -spill, H + spill - el.h);
+}
+function snapPos(v){
+  if(!doc.settings.snap) return v;
+  const grid = Math.round(v*8)/8;             // ⅛″ grid
+  const m = doc.settings.margin, W=pageW(), H=pageH();
+  const guides = [0, m, W-m, W, W/2, H-m, H, 2*W-m, 2*W]; // margin / fold / trim lines
+  for(const g of guides) if(Math.abs(v-g) < 0.07) return g;
+  return grid;
+}
+function crossesMargin(el){
+  if(el.type!=='photo' || !el.photoId) return false;
+  const m = doc.settings.margin, W = elSpan(el), H = pageH();
+  return el.x < m-1e-6 || el.y < m-1e-6 || el.x+el.w > W-m+1e-6 || el.y+el.h > H-m+1e-6;
+}
+
+/* ---------------- pages ---------------- */
+function addSpread(){
+  if(fmt().fixedPages){ alert('Mini zines are fixed at 8 pages — the fold requires it.'); return; }
+  const at = doc.pages.length-1;              // before the back cover
+  doc.pages.splice(at, 0, newPage(), newPage());
+  markDirty(); renderAll();
+}
+function removePage(pi){
+  pi = pi===undefined ? state.cur : pi;
+  if(fmt().fixedPages){ alert('Mini zines are fixed at 8 pages.'); return; }
+  if(isCover(pi)){ alert('Front and back covers are always part of the zine.'); return; }
+  doc.pages.splice(pi,1);
+  state.cur = clamp(state.cur, 0, doc.pages.length-1);
+  if(state.sel && !findEl(state.sel.elId)) state.sel=null;
+  markDirty(); renderAll();
+}
+function movePage(from, to){
+  const n = doc.pages.length;
+  if(from<=0||from>=n-1||to<=0||to>=n-1||from===to) return false;  // covers fixed
+  const [p] = doc.pages.splice(from,1);
+  doc.pages.splice(to,0,p);
+  if(state.cur===from) state.cur=to;
+  markDirty(); renderAll();
+  return true;
+}
+
+/* ---------------- navigation — never skips, never breaks on covers -------- */
+function goPage(pi){
+  state.cur = clamp(pi, 0, doc.pages.length-1);
+  updateSel(null);
+  renderStage(); renderTimeline(); updateIndicator();
+}
+function nextPage(){ goPage(state.cur+1); }
+function prevPage(){ goPage(state.cur-1); }
+function stepSpread(dir){
+  const sps = spreadsOf(doc.pages.length);
+  const si = clamp(spreadIndexOf(state.cur)+dir, 0, sps.length-1);
+  const sp = sps[si];
+  goPage(sp.left!==null ? sp.left : sp.right);
+}
+function nextSpread(){ stepSpread(1); }
+function prevSpread(){ stepSpread(-1); }
+
+/* ---------------- zoom ---------------- */
+function stagePxSize(){
+  const w = (state.view==='spread' ? 2*pageW() : pageW())*DPI;
+  return {w, h:pageH()*DPI};
+}
+function applyZoom(){
+  const st = $('stage');
+  st.style.transform = `scale(${state.zoom})`;
+  st.style.transformOrigin = 'top center';
+  const s = stagePxSize();
+  // reserve layout space so the scroll area matches the scaled stage
+  $('stageOuter').style.minHeight = Math.ceil(s.h*state.zoom + 52)+'px';
+  $('zoomLabel').textContent = Math.round(state.zoom*100)+'%';
+}
+function zoomFit(){
+  state.zoomMode='fit';
+  const wrap=$('canvasWrap'), s=stagePxSize();
+  const aw = (wrap.clientWidth||1000)-52, ah=(wrap.clientHeight||640)-52;
+  state.zoom = clamp(Math.min(aw/s.w, ah/s.h), 0.05, 4) || 1;
+  applyZoom();
+}
+function setZoom(z){ state.zoomMode='manual'; state.zoom=clamp(z,0.1,4); applyZoom(); }
+
+/* =====================================================================
+   RENDERING
+   ===================================================================== */
+function px(v){ return (v*DPI)+'px'; }
+
+function buildEl(el, opts){
+  // opts: {offsetX (in), interactive, pi}
+  const off = opts.offsetX||0;
+  const node = document.createElement('div');
+  node.className = 'el '+(el.type==='photo'?'photo-el':'text-el');
+  node.dataset.elid = el.id;
+  node.style.left = px(el.x - off);
+  node.style.top = px(el.y);
+  node.style.width = px(el.w);
+  node.style.height = px(el.h);
+
+  const frame = document.createElement('div');
+  frame.className='frame';
+  node.appendChild(frame);
+
+  if(el.type==='photo'){
+    const p = getPhoto(el.photoId);
+    if(p){
+      const img = document.createElement('img');
+      img.className='ph'; img.alt=p.name||''; img.src=p.dataUrl;
+      const r = imgRect(el);
+      if(r){
+        img.style.left=px(r.x); img.style.top=px(r.y);
+        img.style.width=px(r.w); img.style.height=px(r.h);
+      } else { img.style.width='100%'; img.style.height='100%'; img.style.objectFit='cover'; }
+      frame.appendChild(img);
+    } else {
+      node.classList.add('empty');
+      frame.textContent='drop photo';
+    }
+    if(el.gutterBleed && el.spread) node.dataset.gutterBleed='1';
+  } else {
+    const t = document.createElement('div');
+    t.className='txt';
+    t.textContent = el.text;
+    t.style.fontFamily = fontStack(el.font);
+    t.style.fontSize = (el.size/72*DPI)+'px';   // pt → px
+    t.style.fontWeight = el.weight;
+    t.style.textAlign = el.align;
+    t.style.color = el.color;
+    frame.appendChild(t);
+  }
+
+  if(crossesMargin(el)){
+    node.classList.add('margin-warn');
+    const b=document.createElement('span'); b.className='warn-badge'; b.textContent='!';
+    node.appendChild(b);
+  }
+
+  if(opts.interactive){
+    ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{
+      const h=document.createElement('div');
+      h.className='handle '+dir; h.dataset.dir=dir;
+      h.addEventListener('pointerdown', e=>startResize(e, el.id, dir, opts.pi));
+      node.appendChild(h);
+    });
+    const chip=document.createElement('button');
+    chip.className='edit-chip'; chip.textContent='✎ Edit';
+    chip.addEventListener('click', e=>{ e.stopPropagation(); openDrawer('tools'); });
+    node.appendChild(chip);
+    node.addEventListener('pointerdown', e=>startElDrag(e, el.id, opts.pi, off));
+    node.addEventListener('dblclick', ()=>{
+      if(el.type==='photo' && el.photoId) openLightbox(getPhoto(el.photoId));
+      else if(el.type==='text') editTextInline(el);
+    });
+    node.addEventListener('dragover', e=>{ e.preventDefault(); node.classList.add('drop-target'); });
+    node.addEventListener('dragleave', ()=>node.classList.remove('drop-target'));
+    node.addEventListener('drop', e=>{
+      e.preventDefault(); e.stopPropagation(); node.classList.remove('drop-target');
+      const pid = dragPayload && dragPayload.type==='photo' ? dragPayload.photoId : null;
+      if(pid) dropPhotoOnFrame(pid, el.id);
+    });
+  }
+  return node;
+}
+
+/* build one page. side: 'left'|'right'|'single'  */
+function buildPageDom(pi, o){
+  o = Object.assign({side:'single', interactive:false, guides:false, nums:doc.settings.pageNumsPreview}, o||{});
+  const W=pageW(), H=pageH();
+  const page = document.createElement('div');
+  page.className='page';
+  page.dataset.pi = pi;
+  page.style.width=px(W); page.style.height=px(H);
+  if(o.side==='left') page.classList.add('left-page');
+
+  const p = doc.pages[pi];
+  if(!p) return page;
+
+  // own, non-spread elements
+  p.els.filter(e=>!e.spread).forEach(el=>{
+    page.appendChild(buildEl(el, {offsetX:0, interactive:o.interactive, pi}));
+  });
+
+  // spread elements: stored once on the LEFT page of the pair, painted on both.
+  const sp = spreadOf(pi);
+  if(sp.left!==null && sp.right!==null){          // null-half guard (cover/back spreads)
+    const holder = doc.pages[sp.left];
+    if(holder){
+      holder.els.filter(e=>e.spread).forEach(el=>{
+        const offset = (pi===sp.right) ? W : 0;
+        page.appendChild(buildEl(el, {offsetX:offset, interactive:o.interactive, pi:sp.left}));
+      });
+    }
+  }
+
+  if(o.guides){
+    const s = doc.settings, m=s.margin;
+    if(s.gGrid){
+      const g=document.createElement('div'); g.className='guide gridlines';
+      g.style.backgroundSize = px(0.125)+' '+px(0.125);
+      page.appendChild(g);
+    }
+    if(s.gMargin){
+      const g=document.createElement('div'); g.className='guide margin';
+      g.style.left=px(m); g.style.top=px(m); g.style.width=px(W-2*m); g.style.height=px(H-2*m);
+      page.appendChild(g);
+    }
+    if(s.gSafe){
+      const g=document.createElement('div'); g.className='guide safe';
+      const sm=m+0.125;
+      g.style.left=px(sm); g.style.top=px(sm); g.style.width=px(W-2*sm); g.style.height=px(H-2*sm);
+      page.appendChild(g);
+    }
+    if(s.gBleed){
+      const g=document.createElement('div'); g.className='guide bleed';
+      g.style.left=px(-BLEED); g.style.top=px(-BLEED); g.style.width=px(W+2*BLEED); g.style.height=px(H+2*BLEED);
+      page.appendChild(g);
+    }
+  }
+
+  // page numbers — covers stay unnumbered; outer corners follow the side
+  if(o.nums && !isCover(pi)){
+    const n=document.createElement('div');
+    n.className='page-num '+(o.side==='left'?'outer-left':'outer-right');
+    n.textContent = String(pi+1);
+    page.appendChild(n);
+  }
+  return page;
+}
+
+function renderStage(){
+  const st=$('stage');
+  st.innerHTML='';
+  const sps = spreadsOf(doc.pages.length);
+  const sp = sps[spreadIndexOf(state.cur)];
+
+  if(state.view==='spread'){
+    // left and right pages ALWAYS appear together — placeholders keep alignment
+    const mk = (pi, side)=>{
+      if(pi===null){
+        const ph=document.createElement('div');
+        ph.className='page no-page';
+        ph.style.width=px(pageW()); ph.style.height=px(pageH());
+        return ph;
+      }
+      return buildPageDom(pi,{side, interactive:true, guides:true});
+    };
+    st.appendChild(mk(sp.left,'left'));
+    st.appendChild(mk(sp.right,'right'));
+    if(doc.settings.gFold){
+      const f=document.createElement('div');
+      f.className='fold-line';
+      f.style.left=px(pageW());
+      st.appendChild(f);
+    }
+  } else {
+    const side = pageSide(state.cur);
+    st.appendChild(buildPageDom(state.cur,{side, interactive:true, guides:true}));
+  }
+  if(state.zoomMode==='fit') zoomFit(); else applyZoom();
+  updateSelectionDom();
+  updateMarginWarn();
+}
+
+/* selection is mutated IN PLACE — never rebuild the page DOM on pointerdown,
+   or the pressed node dies and Shift+drag panning breaks (v2.0 fix #1). */
+function updateSelectionDom(){
+  document.querySelectorAll('#stage .el').forEach(n=>{
+    n.classList.toggle('selected', !!(state.sel && n.dataset.elid===state.sel.elId));
+  });
+  refreshSelPanel();
+}
+function updateSel(sel){
+  state.sel = sel;
+  updateSelectionDom();
+}
+function selectEl(elId){
+  const f=findEl(elId);
+  if(!f){ updateSel(null); return; }
+  updateSel({pi:f.pi, elId});
+}
+function selected(){
+  if(!state.sel) return null;
+  const f=findEl(state.sel.elId);
+  return f? f : null;
+}
+function refreshSelPanel(){
+  const s=selected();
+  $('selSection').style.display = s? 'block':'none';
+  if(!s) return;
+  const isPhoto = s.el.type==='photo';
+  $('selPhotoCtl').style.display = isPhoto? 'block':'none';
+  $('selTextCtl').style.display = isPhoto? 'none':'block';
+  if(isPhoto){
+    $('btnSpreadToggle').textContent = s.el.spread ? '⇔ Back to single page' : '⇔ Make double-page spread';
+    $('btnSpreadToggle').disabled = !interiorPair(s.pi);
+    $('chkGutterBleed').checked = !!s.el.gutterBleed;
+  } else {
+    $('fontSel').value=s.el.font; $('fontSize').value=s.el.size;
+    $('fontWeight').value=s.el.weight; $('fontAlign').value=s.el.align; $('fontColor').value=s.el.color;
+  }
+}
+function updateMarginWarn(){
+  const sp=spreadOf(state.cur);
+  const pis=[sp.left,sp.right].filter(v=>v!==null);
+  let warn=false;
+  pis.forEach(pi=>doc.pages[pi].els.forEach(el=>{ if(crossesMargin(el)) warn=true; }));
+  $('marginWarn').classList.toggle('show', warn);
+}
+function updateIndicator(){
+  const si=spreadIndexOf(state.cur);
+  $('pageIndicator').textContent =
+    `Page ${state.cur+1} / ${doc.pages.length} · Spread ${si+1}`;
+}
+
+/* live in-place element update during drags */
+function elNodes(elId){ return Array.from(document.querySelectorAll(`#stage .el[data-elid="${elId}"]`)); }
+function repaintEl(el){
+  elNodes(el.id).forEach(node=>{
+    const parentPi = Number(node.parentElement && node.parentElement.dataset ? node.parentElement.dataset.pi : NaN);
+    let off=0;
+    if(el.spread && !Number.isNaN(parentPi)){
+      const sp=spreadOf(parentPi);
+      if(sp.right===parentPi) off=pageW();
+    }
+    node.style.left=px(el.x-off); node.style.top=px(el.y);
+    node.style.width=px(el.w); node.style.height=px(el.h);
+    const img=node.querySelector('img.ph');
+    const r=imgRect(el);
+    if(img&&r){
+      img.style.left=px(r.x); img.style.top=px(r.y);
+      img.style.width=px(r.w); img.style.height=px(r.h);
+    }
+    node.classList.toggle('margin-warn', crossesMargin(el));
+  });
+  updateMarginWarn();
+}
+
+/* ---------------- photo library render ---------------- */
+let dragPayload=null;
+function renderLibrary(){
+  const box=$('photoList'); box.innerHTML='';
+  doc.photos.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='lib-photo'; d.draggable=true; d.dataset.photoId=p.id;
+    const img=document.createElement('img'); img.src=p.dataUrl; img.alt=p.name;
+    const nm=document.createElement('div'); nm.className='nm'; nm.textContent=p.name;
+    const del=document.createElement('button'); del.className='del'; del.textContent='✕';
+    del.addEventListener('click',()=>{
+      doc.photos=doc.photos.filter(x=>x.id!==p.id);
+      markDirty(); renderAll();
+    });
+    d.append(img,nm,del);
+    d.addEventListener('dragstart', e=>{
+      dragPayload={type:'photo', photoId:p.id};
+      try{ e.dataTransfer.setData('text/plain','photo:'+p.id); }catch(err){}
+    });
+    d.addEventListener('dragend', ()=>{ dragPayload=null; });
+    d.addEventListener('click', ()=>openLightbox(p));
+    box.appendChild(d);
+  });
+}
+
+/* ---------------- drop placement ---------------- */
+function dropPhotoOnFrame(photoId, elId){
+  const f=findEl(elId); if(!f) return;
+  const el=f.el;
+  if(el.type!=='photo') return;
+  el.photoId=photoId;
+  const p=getPhoto(photoId);
+  if(doc.settings.keepAspect && p && p.w && p.h && !el.spread){
+    // reshape the frame to the photo's true proportions (keep width)
+    el.h = el.w * p.h/p.w;
+    clampEl(el);
+    setCover(el,'fit');
+  } else {
+    setCover(el,'fill');
+  }
+  markDirty(); renderStage(); renderTimeline();
+  selectEl(el.id);
+}
+function placePhotoOnPage(photoId, pi, xIn, yIn){
+  const p=getPhoto(photoId);
+  const W=pageW(), m=doc.settings.margin;
+  let w=Math.min(2.5, W-2*m), h=w*0.75;
+  if(p && p.w && p.h) h=w*p.h/p.w;
+  const el=newPhotoEl(clamp(xIn-w/2, m, W-m-w), clamp(yIn-h/2, m, pageH()-m-h), w, h, photoId);
+  setCover(el,'fit');
+  clampEl(el);
+  doc.pages[pi].els.push(el);
+  markDirty(); renderStage(); renderTimeline();
+  selectEl(el.id);
+  return el;
+}
+/* snap a dragged photo into another (empty-first) layout frame it was dropped over */
+function snapIntoFrame(el, pi){
+  if(el.type!=='photo'||!el.photoId) return false;
+  const cx=el.x+el.w/2, cy=el.y+el.h/2;
+  const candidates = doc.pages[pi].els.filter(o=>
+    o!==el && o.type==='photo' && cx>=o.x && cx<=o.x+o.w && cy>=o.y && cy<=o.y+o.h);
+  const target = candidates.find(o=>!o.photoId) || null;
+  if(!target) return false;
+  target.photoId = el.photoId;
+  setCover(target,'fill');
+  doc.pages[pi].els = doc.pages[pi].els.filter(o=>o!==el);
+  updateSel(null);
+  markDirty(); renderStage(); renderTimeline();
+  selectEl(target.id);
+  return true;
+}
+
+/* ---------------- templates ---------------- */
+function applyTemplate(name, pi){
+  pi = pi===undefined? state.cur : pi;
+  const W=pageW(), H=pageH(), m=doc.settings.margin, gap=0.125;
+  const page=doc.pages[pi];
+  page.els = page.els.filter(e=>e.type!=='photo' || e.spread);   // keep text + spreads
+  const add=(x,y,w,h)=>page.els.push(newPhotoEl(x,y,w,h,null));
+  if(name==='bleed'){
+    const sp=maxSpill();
+    add(-sp,-sp,W+2*sp,H+2*sp);
+  } else if(name==='single'){ add(m,m,W-2*m,H-2*m); }
+  else if(name==='two-v'){
+    const h=(H-2*m-gap)/2;
+    add(m,m,W-2*m,h); add(m,m+h+gap,W-2*m,h);
+  } else if(name==='two-h'){
+    const w=(W-2*m-gap)/2;
+    add(m,m,w,H-2*m); add(m+w+gap,m,w,H-2*m);
+  } else if(name==='grid4'){
+    const w=(W-2*m-gap)/2, h=(H-2*m-gap)/2;
+    add(m,m,w,h); add(m+w+gap,m,w,h); add(m,m+h+gap,w,h); add(m+w+gap,m+h+gap,w,h);
+  }
+  markDirty(); renderStage(); renderTimeline();
+}
+
+/* ---------------- double-page spread photos ---------------- */
+function toggleSpreadEl(elId){
+  const f=findEl(elId||((state.sel||{}).elId)); if(!f) return false;
+  let {el, pi}=f;
+  if(el.type!=='photo') return false;
+  const pair=interiorPair(pi);
+  if(!pair) return false;                     // covers never spread
+  if(!el.spread){
+    // move storage to the left page of the pair; frame spans both pages
+    if(pi===pair.right){
+      doc.pages[pi].els = doc.pages[pi].els.filter(e=>e!==el);
+      doc.pages[pair.left].els.push(el);
+      el.x += pageW();
+      pi = pair.left;
+    }
+    el.spread=true;
+    el.x=0; el.y=0; el.w=2*pageW(); el.h=pageH();
+    if(el.photoId) setCover(el,'fill');
+  } else {
+    el.spread=false; el.gutterBleed=false;
+    el.x=doc.settings.margin; el.y=doc.settings.margin;
+    el.w=pageW()-2*doc.settings.margin; el.h=pageH()-2*doc.settings.margin;
+    if(el.photoId) setCover(el,'fill');
+  }
+  markDirty(); renderStage(); renderTimeline();
+  selectEl(el.id);
+  return true;
+}
+
+/* ---------------- text ---------------- */
+function addTextEl(role, pi){
+  pi = pi===undefined? state.cur : pi;
+  const m=doc.settings.margin, W=pageW();
+  const el=newTextEl(role||'custom', m, m, W-2*m, 0.6);
+  if(role==='title' && doc.title) el.text=doc.title;
+  doc.pages[pi].els.push(el);
+  markDirty(); renderStage(); renderTimeline(); renderTextEditor();
+  selectEl(el.id);
+  return el;
+}
+function editTextInline(el){
+  const t=prompt('Edit text:', el.text);
+  if(t!==null){ el.text=t; markDirty(); renderStage(); renderTimeline(); renderTextEditor(); }
+}
+function addStamp(kind){
+  const now=new Date();
+  const date=now.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+  const time=now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+  const el=addTextEl('custom');
+  el.text = kind==='date'? date : kind==='time'? time : date+' · '+time;
+  el.size=9; el.font='Space Mono';
+  markDirty(); renderStage(); renderTextEditor();
+}
+
+/* ---------------- Text Editor tab ---------------- */
+function roleLabel(r){ const f=ROLES.find(x=>x[0]===r); return f? f[1] : 'Custom block'; }
+function textItems(){
+  const items=[{kind:'docTitle', page:'—', spread:'—', role:'title', text:doc.title}];
+  doc.pages.forEach((p,pi)=>{
+    p.els.forEach(el=>{
+      if(el.type!=='text') return;
+      // spread labels match the timeline: interiors count from 1, covers named
+      items.push({kind:'el', elId:el.id, pi,
+        page: pi===0?'Cover': pi===doc.pages.length-1?'Back': String(pi+1),
+        spread: pi===0?'Cover': pi===doc.pages.length-1?'Back': String(spreadIndexOf(pi)),
+        role: el.role, text: el.text});
+    });
+  });
+  return items;
+}
+function setTextItem(item, text){
+  if(item.kind==='docTitle'){
+    doc.title=text;
+    $('docTitle').value=text;
+    // zine-title sync: cover title elements follow the document title
+    doc.pages.forEach(p=>p.els.forEach(el=>{ if(el.type==='text'&&el.role==='title') el.text=text; }));
+  } else {
+    const f=findEl(item.elId);
+    if(f) f.el.text=text;
+  }
+  markDirty(); renderStage(); renderTimeline();
+}
+function renderTextEditor(){
+  const tb=$('textRows'); if(!tb) return;
+  tb.innerHTML='';
+  textItems().forEach(item=>{
+    const tr=document.createElement('tr');
+    const td=(t)=>{const c=document.createElement('td'); c.textContent=t; return c;};
+    tr.appendChild(td(item.page));
+    tr.appendChild(td(item.spread));
+    const tdr=document.createElement('td');
+    const role=document.createElement('span'); role.className='te-role'; role.textContent=roleLabel(item.role);
+    tdr.appendChild(role); tr.appendChild(tdr);
+    const tdt=document.createElement('td');
+    const ta=document.createElement('textarea'); ta.value=item.text;
+    tdt.appendChild(ta); tr.appendChild(tdt);
+    const tdv=document.createElement('td');
+    if(item.kind==='el'){
+      const v=document.createElement('button'); v.className='tiny'; v.textContent='→ view';
+      v.addEventListener('click',()=>{
+        setTab('layout'); goPage(item.pi); selectEl(item.elId);
+      });
+      tdv.appendChild(v);
+    }
+    tr.appendChild(tdv);
+    const tds=document.createElement('td');
+    const st=document.createElement('span'); st.className='te-status saved'; st.textContent='Saved ✓';
+    tds.appendChild(st); tr.appendChild(tds);
+    let t=null;
+    ta.addEventListener('input',()=>{
+      st.className='te-status editing'; st.textContent='Editing…';
+      clearTimeout(t);
+      t=setTimeout(()=>{
+        setTextItem(item, ta.value);
+        st.className='te-status saved'; st.textContent='Saved ✓';
+      },350);
+    });
+    tb.appendChild(tr);
+  });
+}
+function setTab(tab){
+  state.tab=tab;
+  $('tabLayout').classList.toggle('active', tab==='layout');
+  $('tabText').classList.toggle('active', tab==='text');
+  $('layoutView').classList.toggle('hidden', tab!=='layout');
+  $('textView').classList.toggle('active', tab==='text');
+  if(tab==='text') renderTextEditor();
+  else renderStage();
+}
+
+/* ---------------- timeline ---------------- */
+function thumbFlags(pi){
+  const p=doc.pages[pi];
+  const flags=[];
+  const sp=spreadOf(pi);
+  const holder = (sp.left!==null && sp.right!==null) ? doc.pages[sp.left] : null;
+  const hasSpread = !!(holder && holder.els.some(e=>e.spread)) || p.els.some(e=>e.spread);
+  const hasPhoto = p.els.some(e=>e.type==='photo'&&e.photoId) || hasSpread;
+  const hasText  = p.els.some(e=>e.type==='text');
+  const empty = !isCover(pi) && p.els.length===0 && !hasSpread;
+  if(hasSpread) flags.push(['f-spread','⇔','double-page spread']);
+  if(hasPhoto)  flags.push(['f-photo','▣','photo']);
+  if(hasText)   flags.push(['f-text','T','text']);
+  if(p.audio)   flags.push(['f-audio','♪','audio note']);
+  if(empty)     flags.push(['f-empty','⚠','empty page']);
+  return flags;
+}
+function renderTimeline(){
+  const tl=$('timeline'); tl.innerHTML='';
+  const sps=spreadsOf(doc.pages.length);
+  const THUMB_W=96;                                   // enlarged v2.0 thumbnails
+  sps.forEach((sp,si)=>{
+    const g=document.createElement('div'); g.className='tl-spread';
+    const label=document.createElement('div'); label.className='tl-spread-label';
+    label.textContent = si===0?'Cover': (sp.left===doc.pages.length-1)?'Back':('Spread '+si);
+    const row=document.createElement('div'); row.className='tl-pages';
+    [sp.left, sp.right].forEach(pi=>{
+      if(pi===null) return;                            // null-half guard
+      const tp=document.createElement('div');
+      tp.className='tl-page'+(pi===state.cur?' cur':'');
+      tp.dataset.pi=pi;
+      tp.style.width = THUMB_W+'px';
+      const th=document.createElement('div'); th.className='tl-thumb';
+      const scale = THUMB_W/(pageW()*DPI);
+      th.style.height = Math.round(pageH()*DPI*scale)+'px';
+      const mini=document.createElement('div'); mini.className='mini';
+      mini.style.transform=`scale(${scale})`;
+      mini.appendChild(buildPageDom(pi,{side:pageSide(pi), interactive:false, nums:false}));
+      th.appendChild(mini);
+      const flags=document.createElement('div'); flags.className='tl-flags';
+      thumbFlags(pi).forEach(([cls,icon,title])=>{
+        const f=document.createElement('span'); f.className=cls; f.textContent=icon; f.title=title;
+        flags.appendChild(f);
+      });
+      const num=document.createElement('div'); num.className='tl-num';
+      num.textContent = pi===0?'front': pi===doc.pages.length-1?'back': 'p.'+(pi+1);
+      tp.append(th,flags,num);
+      tp.addEventListener('click',()=>goPage(pi));
+      // drag-and-drop reorder (interiors only) + drag source for placing photos
+      if(!isCover(pi)){
+        tp.draggable=true;
+        tp.addEventListener('dragstart',e=>{
+          dragPayload={type:'tl-page', pi};
+          try{ e.dataTransfer.setData('text/plain','page:'+pi); }catch(err){}
+        });
+        tp.addEventListener('dragend',()=>{ dragPayload=null; });
+      }
+      tp.addEventListener('dragover',e=>{
+        if(dragPayload&&dragPayload.type==='tl-page'&&!isCover(pi)){ e.preventDefault(); tp.classList.add('dragover'); }
+      });
+      tp.addEventListener('dragleave',()=>tp.classList.remove('dragover'));
+      tp.addEventListener('drop',e=>{
+        e.preventDefault(); tp.classList.remove('dragover');
+        if(dragPayload&&dragPayload.type==='tl-page') movePage(dragPayload.pi, pi);
+      });
+      row.appendChild(tp);
+    });
+    g.append(label,row);
+    tl.appendChild(g);
+  });
+  updateIndicator();
+  refreshAudioButtons();
+}
+
+/* ---------------- audio notes (editor-only, never printed) --------------- */
+let audioPlayer=null;
+function refreshAudioButtons(){
+  const a=doc.pages[state.cur] && doc.pages[state.cur].audio;
+  $('btnAudioPlay').style.display = a?'inline-block':'none';
+  $('btnAudioDel').style.display = a?'inline-block':'none';
+  $('btnAudio').textContent = a? '♪ '+(a.name||'audio') : '♪ Attach';
+}
+function attachAudio(pi, name, dataUrl){
+  doc.pages[pi].audio={name,dataUrl};
+  markDirty(); renderTimeline();
+}
+
+/* =====================================================================
+   INTERACTION — pointer pipeline shared by mouse and touch
+   ===================================================================== */
+let drag=null;      // {kind:'move'|'pan'|'resize', ...}
+let ghost=null, readout=null;
+
+function evtXY(e){ return {x:e.clientX||0, y:e.clientY||0}; }
+
+function addGhost(el){
+  removeGhost();
+  const nodes=elNodes(el.id); if(!nodes.length) return;
+  const node=nodes[0];
+  const p=getPhoto(el.photoId); const r=imgRect(el);
+  if(p&&r){
+    ghost=document.createElement('img');
+    ghost.className='crop-ghost'; ghost.src=p.dataUrl; ghost.alt='';
+    node.appendChild(ghost);
+  }
+  readout=document.createElement('div');
+  readout.className='crop-readout';
+  node.appendChild(readout);
+  paintGhost(el);
+}
+function paintGhost(el){
+  const r=imgRect(el);
+  if(ghost&&r){
+    ghost.style.left=px(r.x); ghost.style.top=px(r.y);
+    ghost.style.width=px(r.w); ghost.style.height=px(r.h);
+  }
+  if(readout) readout.textContent='crop '+cropPercent(el)+'%';
+}
+function removeGhost(){
+  if(ghost&&ghost.parentNode) ghost.parentNode.removeChild(ghost);
+  if(readout&&readout.parentNode) readout.parentNode.removeChild(readout);
+  ghost=null; readout=null;
+}
+
+function startElDrag(e, elId, pi, offsetX){
+  if(e.button!==undefined && e.button!==0) return;
+  const f=findEl(elId); if(!f) return;
+  e.preventDefault(); e.stopPropagation();
+  // select in place — no page rebuild, so the pressed node survives the drag
+  updateSel({pi:f.pi, elId});
+  const el=f.el;
+  const pan = (state.panMode || e.shiftKey || e.altKey) && el.type==='photo' && el.photoId;
+  const {x,y}=evtXY(e);
+  drag={kind: pan?'pan':'move', elId, pi:f.pi, sx:x, sy:y,
+        orig:deep({x:el.x,y:el.y,w:el.w,h:el.h,ix:el.ix,iy:el.iy}),
+        spreadSpace: state.view==='spread' && !el.spread && !!interiorPair(f.pi),
+        moved:false};
+  if(pan) addGhost(el);
+  try{ e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId); }catch(err){}
+}
+function startResize(e, elId, dir, pi){
+  const f=findEl(elId); if(!f) return;
+  e.preventDefault(); e.stopPropagation();
+  updateSel({pi:f.pi, elId});
+  const el=f.el;
+  const {x,y}=evtXY(e);
+  drag={kind:'resize', dir, elId, pi:f.pi, sx:x, sy:y,
+        orig:deep({x:el.x,y:el.y,w:el.w,h:el.h,ix:el.ix,iy:el.iy,s:el.s,repositioned:el.repositioned}),
+        moved:false};
+  if(el.type==='photo'&&el.photoId) addGhost(el);
+}
+
+function dragDelta(e){
+  const {x,y}=evtXY(e);
+  const k=DPI*state.zoom;
+  return {dx:(x-drag.sx)/k, dy:(y-drag.sy)/k};
+}
+
+function onPointerMove(e){
+  if(!drag) return;
+  const f=findEl(drag.elId); if(!f){ drag=null; return; }
+  const el=f.el;
+  const {dx,dy}=dragDelta(e);
+  if(Math.abs(dx)>0.005||Math.abs(dy)>0.005) drag.moved=true;
+
+  if(drag.kind==='move'){
+    // in spread view non-spread elements clamp in SPREAD space so they can
+    // cross the fold and re-home to the facing page (v2.0 fix #3)
+    let x=drag.orig.x+dx, y=drag.orig.y+dy;
+    const side = pageSide(f.pi);
+    let sx = x + (drag.spreadSpace && side==='right' ? pageW() : 0);  // spread-space x
+    if(drag.spreadSpace){
+      const tmp={x:sx,y,w:el.w,h:el.h,spread:false,type:el.type,photoId:el.photoId};
+      clampEl(tmp,true);
+      sx=tmp.x; y=tmp.y;
+      el.x = sx - (side==='right'?pageW():0);
+      el.y = y;
+    } else {
+      el.x=x; el.y=y;
+      clampEl(el);
+    }
+    repaintEl(el);
+  }
+  else if(drag.kind==='pan'){
+    el.ix=drag.orig.ix+dx; el.iy=drag.orig.iy+dy;
+    clampPan(el);
+    el.repositioned=true;
+    repaintEl(el); paintGhost(el);
+  }
+  else if(drag.kind==='resize'){
+    const o=drag.orig, d=drag.dir;
+    let x=o.x,y=o.y,w=o.w,h=o.h;
+    if(d.includes('e')) w=o.w+dx;
+    if(d.includes('s')) h=o.h+dy;
+    if(d.includes('w')){ x=o.x+dx; w=o.w-dx; }
+    if(d.includes('n')){ y=o.y+dy; h=o.h-dy; }
+    // corner resize with keep-aspect stays ratio-locked
+    if(doc.settings.keepAspect && el.type==='photo' && el.photoId && d.length===2){
+      const ratio=o.w/o.h;
+      if(Math.abs(w-o.w)>Math.abs(h-o.h)) h=w/ratio; else w=h*ratio;
+      if(d.includes('w')) x=o.x+o.w-w;
+      if(d.includes('n')) y=o.y+o.h-h;
+    }
+    if(w<0.25){ if(d.includes('w')) x+=w-0.25; w=0.25; }
+    if(h<0.25){ if(d.includes('n')) y+=h-0.25; h=0.25; }
+    el.x=x; el.y=y; el.w=w; el.h=h;
+    clampEl(el);
+    if(el.type==='photo'&&el.photoId){
+      // resize CROPS — the image keeps its scale (never stretches)
+      if(o.repositioned){
+        // keep the photo anchored in page space
+        el.ix = o.x + o.ix - el.x;
+        el.iy = o.y + o.iy - el.y;
+        clampPan(el);
+        el.repositioned=true;
+      } else {
+        centrePhoto(el);   // photo stays centred unless repositioned
+      }
+    }
+    repaintEl(el); paintGhost(el);
+  }
+}
+function onPointerUp(e){
+  if(!drag) return;
+  const f=findEl(drag.elId);
+  const wasMove = drag.kind==='move';
+  const spreadSpace = drag.spreadSpace;
+  const moved = drag.moved;
+  drag=null;
+  removeGhost();
+  if(!f) return;
+  const el=f.el;
+  if(!moved){ markDirty(); return; }
+
+  if(wasMove){
+    el.x=snapPos(el.x); el.y=snapPos(el.y);
+    // cross-fold re-home: if the centre landed on the facing page, transfer it
+    if(spreadSpace){
+      const sp=interiorPair(f.pi);
+      if(sp){
+        const side=pageSide(f.pi);
+        const spreadX = el.x + (side==='right'?pageW():0);
+        const centre = spreadX + el.w/2;
+        const targetPi = centre < pageW() ? sp.left : sp.right;
+        if(targetPi!==f.pi){
+          doc.pages[f.pi].els = doc.pages[f.pi].els.filter(x=>x!==el);
+          doc.pages[targetPi].els.push(el);
+          el.x = spreadX - (targetPi===sp.right ? pageW():0);
+          state.sel={pi:targetPi, elId:el.id};
+        } else {
+          el.x = spreadX - (side==='right'?pageW():0);
+        }
+      }
+    }
+    clampEl(el);
+    // quick drag placement: snap into an empty layout frame under the centre
+    const home=findEl(el.id);
+    if(home && snapIntoFrame(el, home.pi)) return;
+  }
+  markDirty(); renderStage(); renderTimeline();
+}
+
+/* ---------------- swipe navigation (yields to element drags) ------------- */
+let swipe=null;
+function onCanvasPointerDown(e){
+  if(e.target.closest && e.target.closest('.el')) return;   // element drag wins
+  const {x,y}=evtXY(e);
+  swipe={x,y};
+}
+function onCanvasPointerUp(e){
+  if(!swipe||drag){ swipe=null; return; }
+  const {x,y}=evtXY(e);
+  const dx=x-swipe.x, dy=y-swipe.y;
+  swipe=null;
+  if(Math.abs(dx)>=60 && Math.abs(dy)<50){
+    if(state.view==='spread'){ dx<0? nextSpread(): prevSpread(); }
+    else { dx<0? nextPage(): prevPage(); }
+  } else if(Math.abs(dx)<6 && Math.abs(dy)<6){
+    updateSel(null);
+  }
+}
+
+/* ---------------- keyboard ---------------- */
+function onKeyDown(e){
+  const tag=(e.target&&e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select'){
+    if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); makeBackup(); }
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){ e.preventDefault(); makeBackup(); return; }
+  if(e.key==='Escape'){
+    if(state.fullscreen) closeFullscreen();
+    else if($('lightbox').classList.contains('open')) $('lightbox').classList.remove('open');
+    else updateSel(null);
+    return;
+  }
+  if(state.fullscreen){
+    if(e.key==='ArrowRight') fsStep(1);
+    if(e.key==='ArrowLeft') fsStep(-1);
+    return;
+  }
+  const s=selected();
+  if(s){
+    const step = e.shiftKey? 0.125 : 0.03125;      // Shift = ⅛″ steps
+    let hit=true;
+    if(e.key==='ArrowLeft') s.el.x-=step;
+    else if(e.key==='ArrowRight') s.el.x+=step;
+    else if(e.key==='ArrowUp') s.el.y-=step;
+    else if(e.key==='ArrowDown') s.el.y+=step;
+    else if(e.key==='Delete'||e.key==='Backspace'){ deleteSelected(); return; }
+    else hit=false;
+    if(hit){
+      e.preventDefault();
+      clampEl(s.el);
+      repaintEl(s.el);
+      markDirty();
+    }
+  } else {
+    if(e.key==='ArrowRight'){ state.view==='spread'? nextSpread():nextPage(); }
+    else if(e.key==='ArrowLeft'){ state.view==='spread'? prevSpread():prevPage(); }
+  }
+}
+function deleteSelected(){
+  const s=selected(); if(!s) return;
+  doc.pages[s.pi].els=doc.pages[s.pi].els.filter(e=>e.id!==s.el.id);
+  updateSel(null);
+  markDirty(); renderStage(); renderTimeline(); renderTextEditor();
+}
+
+/* =====================================================================
+   PRINT & PDF — sequential pages at exact trim size
+   ===================================================================== */
+function setPageStyle(wIn, hIn){
+  $('pageStyle').textContent = `@page{size:${wIn}in ${hIn}in;margin:0}`;
+}
+function buildPrintDom(){
+  const root=$('printRoot');
+  root.innerHTML='';
+  const W=pageW(), H=pageH();
+  setPageStyle(W,H);
+  doc.pages.forEach((p,pi)=>{
+    const holder=document.createElement('div');
+    holder.className='print-page';
+    holder.style.width=W+'in'; holder.style.height=H+'in';
+    const inner=buildPageDom(pi,{side:pageSide(pi), interactive:false,
+                                 nums:doc.settings.pageNumsPrint, guides:false});
+    // page DOM is authored at 96 px/in and CSS defines 1in = 96px, so it is
+    // already exactly trim size — no scaling needed
+    holder.appendChild(inner);
+    root.appendChild(holder);
+  });
+  return root;
+}
+function printPages(){
+  buildPrintDom();
+  document.body.classList.add('print-pages');
+  try{ window.print(); }catch(e){}
+  setTimeout(()=>document.body.classList.remove('print-pages'), 500);
+}
+
+/* ---------------- mini-zine imposition ----------------
+   Authored on a fixed 11×8.5″ design sheet (4×2.75 by 2×4.25 panels) and
+   mapped onto the chosen paper with ONE uniform scale() — aspect ratios are
+   preserved by construction. */
+function buildImposition(opts){
+  opts=Object.assign({foldMarks:true, cutMark:true, nums:false, pxPerIn:DPI}, opts||{});
+  const K=opts.pxPerIn;
+  const sheet=document.createElement('div');
+  sheet.style.position='relative';
+  sheet.style.width=(IMPO_SHEET.w*K)+'px';
+  sheet.style.height=(IMPO_SHEET.h*K)+'px';
+  sheet.style.background='#fff';
+  sheet.className='impo-sheet';
+  const pw=IMPO_SHEET.panelW*K, ph=IMPO_SHEET.panelH*K;
+  const pageScale=Math.min(IMPO_SHEET.panelW/pageW(), IMPO_SHEET.panelH/pageH());
+
+  const paint=(pageNum, col, row, rotated)=>{
+    const pi=pageNum-1;
+    if(pi<0||pi>=doc.pages.length) return;     // null-half / short-doc guard
+    const panel=document.createElement('div');
+    panel.className='impo-panel'+(rotated?' rot':'');
+    panel.style.left=(col*pw)+'px';
+    panel.style.top=(row*ph)+'px';
+    panel.style.width=pw+'px'; panel.style.height=ph+'px';
+    const page=buildPageDom(pi,{side:'single', interactive:false, nums:false});
+    page.style.transformOrigin='top left';
+    page.style.transform=`scale(${pageScale*K/DPI})`;
+    page.style.boxShadow='none';
+    panel.appendChild(page);
+    if(opts.nums && !isCover(pi)){
+      const n=document.createElement('div');
+      n.style.cssText='position:absolute;bottom:2px;right:4px;font:8px "Space Mono",monospace;color:#555;z-index:5';
+      n.textContent=String(pageNum);
+      panel.appendChild(n);
+    }
+    sheet.appendChild(panel);
+  };
+  IMPO_ORDER.bottom.forEach((pg,col)=>paint(pg,col,1,false));
+  IMPO_ORDER.top.forEach((pg,col)=>paint(pg,col,0,true));
+
+  if(opts.foldMarks){
+    // vertical folds at ¼, ½, ¾ of the sheet, horizontal at ½ — dashed lines
+    [0.25,0.5,0.75].forEach(f=>{
+      const v=document.createElement('div');
+      v.className='fold-mark v';
+      v.style.left=(IMPO_SHEET.w*f*K)+'px'; v.style.top='0'; v.style.bottom='0';
+      sheet.appendChild(v);
+      // printer-style edge ticks
+      [0, IMPO_SHEET.h*K-10].forEach(top=>{
+        const t=document.createElement('div');
+        t.className='tick';
+        t.style.cssText=`left:${IMPO_SHEET.w*f*K-0.5}px;top:${top}px;width:1px;height:10px`;
+        sheet.appendChild(t);
+      });
+    });
+    const hz=document.createElement('div');
+    hz.className='fold-mark h';
+    hz.style.top=(IMPO_SHEET.h*0.5*K)+'px'; hz.style.left='0'; hz.style.right='0';
+    sheet.appendChild(hz);
+    [0, IMPO_SHEET.w*K-10].forEach(left=>{
+      const t=document.createElement('div');
+      t.className='tick';
+      t.style.cssText=`top:${IMPO_SHEET.h*0.5*K-0.5}px;left:${left}px;height:1px;width:10px`;
+      sheet.appendChild(t);
+    });
+  }
+  if(opts.cutMark){
+    // the ✂ cut runs across the middle two panels only (¼W → ¾W at ½H)
+    const c=document.createElement('div');
+    c.className='cut-mark';
+    c.style.left=(IMPO_SHEET.w*0.25*K)+'px';
+    c.style.width=(IMPO_SHEET.w*0.5*K)+'px';
+    c.style.top=(IMPO_SHEET.h*0.5*K-1)+'px';
+    sheet.appendChild(c);
+  }
+  return sheet;
+}
+
+/* paper mapping: uniform scale of the design sheet onto A4 or Letter */
+function miniPaperScale(paperKey, fit, margin){
+  const p=PAPERS[paperKey]||PAPERS.letter;
+  const mm=margin?0.25:0;
+  const availW=p.w-2*mm, availH=p.h-2*mm;
+  if(!fit) return {scale:1, clips: IMPO_SHEET.w>availW+1e-9 || IMPO_SHEET.h>availH+1e-9, paper:p, margin:mm};
+  const scale=Math.min(availW/IMPO_SHEET.w, availH/IMPO_SHEET.h, 1);
+  return {scale, clips:false, paper:p, margin:mm};
+}
+function miniOpts(){
+  const paper=(document.querySelector('input[name=miniPaper]:checked')||{}).value||'letter';
+  return {
+    paper,
+    fit:$('miniFit').checked, margin:$('miniMargin').checked,
+    foldMarks:$('miniFold').checked, cutMark:$('miniCut').checked, nums:$('miniNums').checked,
+  };
+}
+function renderMiniPreview(){
+  const o=miniOpts();
+  const m=miniPaperScale(o.paper, o.fit, o.margin);
+  const box=$('miniSheet'); box.innerHTML='';
+  const PREVIEW_W=520;
+  const k=PREVIEW_W/(m.paper.w*DPI);
+  box.style.width=Math.round(m.paper.w*DPI*k)+'px';
+  box.style.height=Math.round(m.paper.h*DPI*k)+'px';
+  const sheet=buildImposition({foldMarks:o.foldMarks, cutMark:o.cutMark, nums:o.nums, pxPerIn:DPI});
+  const holder=document.createElement('div');
+  holder.style.position='absolute';
+  holder.style.transformOrigin='top left';
+  const total=k*m.scale;
+  holder.style.transform=`scale(${total})`;
+  const offX=(m.paper.w - IMPO_SHEET.w*m.scale)/2, offY=(m.paper.h - IMPO_SHEET.h*m.scale)/2;
+  holder.style.left=Math.round(offX*DPI*k)+'px';
+  holder.style.top=Math.round(offY*DPI*k)+'px';
+  holder.appendChild(sheet);
+  box.style.position='relative';
+  box.appendChild(holder);
+  $('miniScaleLabel').textContent='prints at '+(m.scale*100).toFixed(1)+'%';
+  $('miniWarn').classList.toggle('show', m.clips);
+}
+function printMini(){
+  const o=miniOpts();
+  const m=miniPaperScale(o.paper, o.fit, o.margin);
+  setPageStyle(m.paper.w, m.paper.h);
+  const root=$('impoSheetP');
+  root.innerHTML='';
+  root.style.width=m.paper.w+'in'; root.style.height=m.paper.h+'in';
+  const holder=document.createElement('div');
+  holder.style.position='absolute';
+  holder.style.transformOrigin='top left';
+  holder.style.transform=`scale(${m.scale})`;
+  const offX=(m.paper.w - IMPO_SHEET.w*m.scale)/2, offY=(m.paper.h - IMPO_SHEET.h*m.scale)/2;
+  holder.style.left=offX+'in'; holder.style.top=offY+'in';
+  holder.appendChild(buildImposition({foldMarks:o.foldMarks, cutMark:o.cutMark, nums:o.nums, pxPerIn:DPI}));
+  root.appendChild(holder);
+  document.body.classList.add('print-impo');
+  try{ window.print(); }catch(e){}
+  setTimeout(()=>document.body.classList.remove('print-impo'), 500);
+}
+
+/* =====================================================================
+   FULLSCREEN PREVIEW
+   ===================================================================== */
+function openFullscreen(){
+  state.fullscreen=true;
+  state.fsCur=state.cur;
+  $('fsOverlay').classList.add('open');
+  renderFullscreen();
+}
+function closeFullscreen(){
+  state.fullscreen=false;
+  $('fsOverlay').classList.remove('open');
+}
+function fsStep(dir){
+  if(state.view==='spread'){
+    const sps=spreadsOf(doc.pages.length);
+    const si=clamp(spreadIndexOf(state.fsCur)+dir,0,sps.length-1);
+    const sp=sps[si];
+    state.fsCur = sp.left!==null?sp.left:sp.right;
+  } else {
+    state.fsCur=clamp(state.fsCur+dir,0,doc.pages.length-1);
+  }
+  renderFullscreen();
+}
+function renderFullscreen(){
+  const st=$('fsStage'); st.innerHTML='';
+  const sp=spreadsOf(doc.pages.length)[spreadIndexOf(state.fsCur)];
+  const pis = state.view==='spread' ? [sp.left,sp.right] : [state.fsCur];
+  pis.forEach(pi=>{
+    if(pi===null){
+      const ph=document.createElement('div');
+      ph.className='page no-page';
+      ph.style.width=px(pageW()); ph.style.height=px(pageH());
+      st.appendChild(ph);
+    } else {
+      st.appendChild(buildPageDom(pi,{side:pageSide(pi), interactive:false}));
+    }
+  });
+  const wrap=$('fsStageWrap');
+  const w=(pis.length*pageW())*DPI, h=pageH()*DPI;
+  const scale=Math.min(((wrap.clientWidth||900)-40)/w, ((wrap.clientHeight||600)-40)/h) || 0.8;
+  st.style.transform=`scale(${clamp(scale,0.05,3)})`;
+  const si=spreadIndexOf(state.fsCur);
+  $('fsIndicator').textContent = state.view==='spread'
+    ? `Spread ${si+1} / ${spreadsOf(doc.pages.length).length}`
+    : `Page ${state.fsCur+1} / ${doc.pages.length}`;
+}
+
+/* ---------------- lightbox ---------------- */
+function openLightbox(photo){
+  if(!photo) return;
+  const lb=$('lightbox');
+  lb.querySelector('img').src=photo.dataUrl;
+  lb.classList.add('open');
+}
+
+/* =====================================================================
+   MOBILE — breakpoint 820 px, read from window.innerWidth
+   ===================================================================== */
+function updateMobile(){
+  state.isMobile = (window.innerWidth||1200) <= MOBILE_BP;
+  document.body.classList.toggle('is-mobile', state.isMobile);
+  if(!state.isMobile) closeDrawers();
+}
+function closeDrawers(){
+  document.body.classList.remove('drawer-photos','drawer-tools','drawer-timeline');
+  ['mPhotos','mTools','mTimeline'].forEach(id=>$(id).classList.remove('on'));
+}
+function openDrawer(which){
+  const cls='drawer-'+which;
+  const open=document.body.classList.contains(cls);
+  closeDrawers();
+  if(!open){
+    document.body.classList.add(cls);
+    const btn={photos:'mPhotos',tools:'mTools',timeline:'mTimeline'}[which];
+    if(btn) $(btn).classList.add('on');
+  }
+}
+
+/* =====================================================================
+   RESTORE
+   ===================================================================== */
+let pendingRestore=null;
+function offerRestore(text){
+  const v=validateBackup(text);
+  if(!v.ok){ alert('That file is not a valid ZineIt backup: '+v.error); return false; }
+  pendingRestore=v.doc;
+  const d=v.doc;
+  $('restoreInfo').textContent =
+    `name:     ${d.title}\npages:    ${d.pages.length}\nformat:   ${d.kind} / ${d.format}\n`+
+    `photos:   ${d.photos.length}\nmodified: ${v.savedAt? new Date(v.savedAt).toLocaleString() : 'unknown'}`;
+  $('restoreModal').classList.add('open');
+  return true;
+}
+function restoreDoc(d){
+  saveNow();                       // current work is autosaved before replacing
+  doc=migrateDoc(d);
+  ZineIt.doc=doc;
+  state.cur=0; state.sel=null;
+  syncSettingsUI();
+  markDirty(); renderAll();
+}
+
+/* =====================================================================
+   RENDER-ALL, SETTINGS SYNC
+   ===================================================================== */
+function syncSettingsUI(){
+  $('docTitle').value=doc.title;
+  $('kindSel').value=doc.kind;
+  populateFormats();
+  $('formatSel').value=doc.format;
+  const s=doc.settings;
+  $('marginSel').value=String(s.margin);
+  $('chkKeepAspect').checked=s.keepAspect;
+  $('gMargin').checked=s.gMargin; $('gSafe').checked=s.gSafe; $('gBleed').checked=s.gBleed;
+  $('gFold').checked=s.gFold; $('gGrid').checked=s.gGrid; $('gSnap').checked=s.snap;
+  $('chkBleedMode').checked=s.bleedMode;
+  $('chkPageNumsPreview').checked=s.pageNumsPreview;
+  $('chkPageNumsPrint').checked=s.pageNumsPrint;
+  $('btnViewSingle').classList.toggle('on', state.view==='single');
+  $('btnViewSpread').classList.toggle('on', state.view==='spread');
+}
+function populateFormats(){
+  const sel=$('formatSel'); sel.innerHTML='';
+  Object.entries(FORMATS[doc.kind]).forEach(([k,v])=>{
+    const o=document.createElement('option'); o.value=k; o.textContent=v.label;
+    sel.appendChild(o);
+  });
+}
+function setFormat(kind, format){
+  doc.kind=kind; doc.format=format;
+  const fixed=fmt().fixedPages;
+  if(fixed){
+    while(doc.pages.length<fixed) doc.pages.splice(doc.pages.length-1,0,newPage());
+    while(doc.pages.length>fixed) doc.pages.splice(doc.pages.length-2,1);
+  }
+  state.cur=clamp(state.cur,0,doc.pages.length-1);
+  doc.pages.forEach(p=>p.els.forEach(el=>clampEl(el)));
+  markDirty(); syncSettingsUI(); renderAll();
+}
+function setView(v){
+  state.view=v;
+  $('btnViewSingle').classList.toggle('on', v==='single');
+  $('btnViewSpread').classList.toggle('on', v==='spread');
+  renderStage();
+}
+function renderAll(){
+  renderLibrary();
+  renderStage();
+  renderTimeline();
+  if(state.tab==='text') renderTextEditor();
+  updateIndicator();
+}
+
+/* =====================================================================
+   WIRING
+   ===================================================================== */
+function bind(){
+  /* header */
+  $('docTitle').addEventListener('input', e=>{
+    doc.title=e.target.value;
+    doc.pages.forEach(p=>p.els.forEach(el=>{ if(el.type==='text'&&el.role==='title') el.text=doc.title; }));
+    markDirty(); renderStage(); renderTimeline();
+  });
+  $('kindSel').addEventListener('change', e=>{
+    const kind=e.target.value;
+    const first=Object.keys(FORMATS[kind])[0];
+    setFormat(kind, first);
+  });
+  $('formatSel').addEventListener('change', e=>setFormat(doc.kind, e.target.value));
+
+  /* tabs */
+  $('tabLayout').addEventListener('click',()=>setTab('layout'));
+  $('tabText').addEventListener('click',()=>setTab('text'));
+
+  /* photo import */
+  $('photoDrop').addEventListener('click',()=>$('photoInput').click());
+  $('photoInput').addEventListener('change',e=>{ importFiles(e.target.files); e.target.value=''; });
+  ['dragover','dragenter'].forEach(ev=>$('photoDrop').addEventListener(ev,e=>{
+    e.preventDefault(); $('photoDrop').classList.add('over');
+  }));
+  ['dragleave','drop'].forEach(ev=>$('photoDrop').addEventListener(ev,e=>{
+    e.preventDefault(); $('photoDrop').classList.remove('over');
+    if(ev==='drop'&&e.dataTransfer) importFiles(e.dataTransfer.files);
+  }));
+
+  /* stage: drop photos onto the page background */
+  const wrap=$('canvasWrap');
+  wrap.addEventListener('dragover',e=>{ if(dragPayload&&dragPayload.type==='photo') e.preventDefault(); });
+  wrap.addEventListener('drop',e=>{
+    e.preventDefault();
+    if(!(dragPayload&&dragPayload.type==='photo')) return;
+    const pageNode=e.target.closest? e.target.closest('.page') : null;
+    let pi=state.cur, xi=pageW()/2, yi=pageH()/2;
+    if(pageNode&&pageNode.dataset.pi!==undefined){
+      pi=Number(pageNode.dataset.pi);
+      try{
+        const r=pageNode.getBoundingClientRect();
+        if(r.width>0){
+          xi=(e.clientX-r.left)/(DPI*state.zoom);
+          yi=(e.clientY-r.top)/(DPI*state.zoom);
+        }
+      }catch(err){}
+    }
+    placePhotoOnPage(dragPayload.photoId, pi, xi, yi);
+    dragPayload=null;
+  });
+  wrap.addEventListener('pointerdown', onCanvasPointerDown);
+  wrap.addEventListener('pointerup', onCanvasPointerUp);
+
+  document.addEventListener('pointermove', onPointerMove);
+  document.addEventListener('pointerup', onPointerUp);
+  document.addEventListener('keydown', onKeyDown);
+
+  /* navigation */
+  $('btnPrevPage').addEventListener('click',prevPage);
+  $('btnNextPage').addEventListener('click',nextPage);
+  $('btnPrevSpread').addEventListener('click',prevSpread);
+  $('btnNextSpread').addEventListener('click',nextSpread);
+  $('btnViewSingle').addEventListener('click',()=>setView('single'));
+  $('btnViewSpread').addEventListener('click',()=>setView('spread'));
+
+  /* zoom */
+  $('btnZoomFit').addEventListener('click',zoomFit);
+  $('btnZoom100').addEventListener('click',()=>setZoom(1));
+  $('btnZoomIn').addEventListener('click',()=>setZoom(state.zoom*1.2));
+  $('btnZoomOut').addEventListener('click',()=>setZoom(state.zoom/1.2));
+  window.addEventListener('resize',()=>{
+    updateMobile();
+    if(state.zoomMode==='fit') zoomFit();
+  });
+
+  /* pan mode */
+  $('btnPanMode').addEventListener('click',()=>{
+    state.panMode=!state.panMode;
+    $('btnPanMode').classList.toggle('on', state.panMode);
+  });
+
+  /* page numbers */
+  $('chkPageNumsPreview').addEventListener('change',e=>{
+    doc.settings.pageNumsPreview=e.target.checked; markDirty(); renderStage(); renderTimeline();
+  });
+  $('chkPageNumsPrint').addEventListener('change',e=>{
+    doc.settings.pageNumsPrint=e.target.checked; markDirty();
+  });
+
+  /* pages */
+  $('btnAddPage').addEventListener('click',addSpread);
+  $('btnDelPage').addEventListener('click',()=>removePage());
+
+  /* audio */
+  $('btnAudio').addEventListener('click',()=>$('audioInput').click());
+  $('audioInput').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>attachAudio(state.cur, f.name, r.result);
+    r.readAsDataURL(f);
+    e.target.value='';
+  });
+  $('btnAudioPlay').addEventListener('click',()=>{
+    const a=doc.pages[state.cur].audio; if(!a) return;
+    try{
+      if(audioPlayer){ audioPlayer.pause(); }
+      audioPlayer=new Audio(a.dataUrl); audioPlayer.play();
+    }catch(e){}
+  });
+  $('btnAudioDel').addEventListener('click',()=>{
+    doc.pages[state.cur].audio=null; markDirty(); renderTimeline();
+  });
+
+  /* templates */
+  document.querySelectorAll('.tpl').forEach(b=>
+    b.addEventListener('click',()=>applyTemplate(b.dataset.tpl)));
+  $('chkKeepAspect').addEventListener('change',e=>{ doc.settings.keepAspect=e.target.checked; markDirty(); });
+
+  /* text */
+  const rs=$('textRole');
+  ROLES.forEach(([v,l])=>{ const o=document.createElement('option'); o.value=v; o.textContent=l; rs.appendChild(o); });
+  rs.value='caption';
+  $('btnAddText').addEventListener('click',()=>addTextEl(rs.value));
+  $('btnAddTitleCover').addEventListener('click',()=>{
+    const el=addTextEl('title',0);
+    el.text=doc.title; el.align='center'; el.y=pageH()/3;
+    markDirty(); goPage(0); renderStage();
+  });
+  $('btnStampDate').addEventListener('click',()=>addStamp('date'));
+  $('btnStampTime').addEventListener('click',()=>addStamp('time'));
+  $('btnStampBoth').addEventListener('click',()=>addStamp('both'));
+
+  /* selected element controls */
+  const withSel=fn=>()=>{ const s=selected(); if(s){ fn(s.el,s.pi); markDirty(); renderStage(); renderTimeline(); selectEl(s.el.id); } };
+  $('btnFit').addEventListener('click',withSel(el=>setCover(el,'fit')));
+  $('btnFill').addEventListener('click',withSel(el=>setCover(el,'fill')));
+  $('btnCentre').addEventListener('click',withSel(el=>centrePhoto(el)));
+  $('btnResetCrop').addEventListener('click',withSel(el=>resetCrop(el)));
+  $('btnResetFrame').addEventListener('click',withSel(el=>resetFrame(el)));
+  $('btnSpreadToggle').addEventListener('click',()=>toggleSpreadEl());
+  $('chkGutterBleed').addEventListener('change',e=>{
+    const s=selected(); if(s){ s.el.gutterBleed=e.target.checked; markDirty(); renderStage(); }
+  });
+  $('btnDup').addEventListener('click',()=>{
+    const s=selected(); if(!s) return;
+    const c=deep(s.el); c.id=uid(); c.x+=0.25; c.y+=0.25; clampEl(c);
+    doc.pages[s.pi].els.push(c);
+    markDirty(); renderStage(); renderTimeline(); selectEl(c.id);
+  });
+  $('btnFwd').addEventListener('click',()=>{
+    const s=selected(); if(!s) return;
+    const arr=doc.pages[s.pi].els, i=arr.indexOf(s.el);
+    if(i<arr.length-1){ arr.splice(i,1); arr.splice(i+1,0,s.el); markDirty(); renderStage(); selectEl(s.el.id); }
+  });
+  $('btnBack').addEventListener('click',()=>{
+    const s=selected(); if(!s) return;
+    const arr=doc.pages[s.pi].els, i=arr.indexOf(s.el);
+    if(i>0){ arr.splice(i,1); arr.splice(i-1,0,s.el); markDirty(); renderStage(); selectEl(s.el.id); }
+  });
+  $('btnDelEl').addEventListener('click',deleteSelected);
+
+  /* fonts */
+  const fs=$('fontSel');
+  FONTS.forEach(([name])=>{
+    const o=document.createElement('option'); o.value=name; o.textContent=name;
+    o.style.fontFamily=fontStack(name);
+    fs.appendChild(o);
+  });
+  const textProp=(id,prop,cast)=>$(id).addEventListener('change',e=>{
+    const s=selected(); if(s&&s.el.type==='text'){ s.el[prop]=cast?cast(e.target.value):e.target.value; markDirty(); renderStage(); renderTimeline(); selectEl(s.el.id); }
+  });
+  textProp('fontSel','font'); textProp('fontSize','size',Number);
+  textProp('fontWeight','weight'); textProp('fontAlign','align'); textProp('fontColor','color');
+
+  /* guides */
+  const guide=(id,key)=>$(id).addEventListener('change',e=>{
+    doc.settings[key]=e.target.checked; markDirty(); renderStage();
+  });
+  guide('gMargin','gMargin'); guide('gSafe','gSafe'); guide('gBleed','gBleed');
+  guide('gFold','gFold'); guide('gGrid','gGrid'); guide('gSnap','snap');
+  $('chkBleedMode').addEventListener('change',e=>{
+    doc.settings.bleedMode=e.target.checked;
+    if(!e.target.checked) doc.pages.forEach(p=>p.els.forEach(el=>clampEl(el)));
+    markDirty(); renderStage();
+  });
+  $('marginSel').addEventListener('change',e=>{
+    doc.settings.margin=Number(e.target.value); markDirty(); renderStage();
+  });
+
+  /* export */
+  $('btnPDF').addEventListener('click',printPages);
+  $('btnPrint').addEventListener('click',printPages);
+  $('btnMiniPrint').addEventListener('click',()=>{
+    if(doc.kind!=='zine'||doc.format!=='mini'){
+      if(!confirm('Mini-zine imposition is designed for the Mini zine format. Open anyway?')) return;
+    }
+    $('miniModal').classList.add('open');
+    renderMiniPreview();
+  });
+  ['miniFit','miniMargin','miniFold','miniCut','miniNums'].forEach(id=>
+    $(id).addEventListener('change',renderMiniPreview));
+  document.querySelectorAll('input[name=miniPaper]').forEach(r=>
+    r.addEventListener('change',renderMiniPreview));
+  $('miniCancel').addEventListener('click',()=>$('miniModal').classList.remove('open'));
+  $('miniGo').addEventListener('click',printMini);
+
+  /* backup / restore */
+  $('btnBackup').addEventListener('click',makeBackup);
+  $('btnRestore').addEventListener('click',()=>$('restoreFile').click());
+  $('restoreFile').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>offerRestore(r.result);
+    r.readAsText(f);
+    e.target.value='';
+  });
+  $('restoreCancel').addEventListener('click',()=>{ pendingRestore=null; $('restoreModal').classList.remove('open'); });
+  $('restoreGo').addEventListener('click',()=>{
+    if(pendingRestore) restoreDoc(pendingRestore);
+    pendingRestore=null;
+    $('restoreModal').classList.remove('open');
+  });
+
+  /* fullscreen */
+  $('btnFullscreen').addEventListener('click',openFullscreen);
+  $('fsClose').addEventListener('click',closeFullscreen);
+  $('fsPrev').addEventListener('click',()=>fsStep(-1));
+  $('fsNext').addEventListener('click',()=>fsStep(1));
+
+  /* lightbox */
+  $('lightbox').addEventListener('click',()=>$('lightbox').classList.remove('open'));
+
+  /* mobile toolbar */
+  $('mPhotos').addEventListener('click',()=>openDrawer('photos'));
+  $('mTools').addEventListener('click',()=>openDrawer('tools'));
+  $('mTimeline').addEventListener('click',()=>openDrawer('timeline'));
+  $('mText').addEventListener('click',()=>{ closeDrawers(); setTab(state.tab==='text'?'layout':'text'); });
+  $('mFull').addEventListener('click',()=>{ closeDrawers(); openFullscreen(); });
+
+  /* housekeeping */
+  window.addEventListener('beforeunload',saveNow);
+  setInterval(saveNow, 30000);                 // 30-second heartbeat
+  setInterval(checkBackupReminder, 60000);
+  setInterval(()=>{
+    const n=new Date();
+    $('clock').textContent =
+      n.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' '+
+      n.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  },1000);
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  const restored=loadAutosave();
+  if(restored) doc=restored;
+  ZineIt.doc=doc;
+  updateMobile();
+  syncSettingsUI();
+  bind();
+  renderAll();
+  setTab('layout');
+  checkBackupReminder();
+}
+
+/* ---------------- public API (also drives the automated test-suite) ------ */
+const ZineIt = {
+  get docRef(){ return doc; },
+  doc, state,
+  FORMATS, ROLES, FONTS, DPI, BLEED, MOBILE_BP,
+  IMPO_SHEET, IMPO_ORDER, PAPERS,
+  newDoc, migrateDoc, spreadsOf, spreadIndexOf, pageSide, interiorPair,
+  pageW, pageH, isCover,
+  addPhoto, getPhoto, importFiles,
+  newPhotoEl, newTextEl, findEl, imgRect, setCover, centrePhoto, resetCrop, resetFrame,
+  cropPercent, clampPan, clampEl, snapPos, crossesMargin, maxSpill,
+  addSpread, removePage, movePage,
+  goPage, nextPage, prevPage, nextSpread, prevSpread,
+  setView, setZoom, zoomFit, applyZoom,
+  buildPageDom, renderStage, renderTimeline, renderAll, renderTextEditor,
+  updateSelectionDom, selectEl, updateSel, selected, deleteSelected,
+  dropPhotoOnFrame, placePhotoOnPage, snapIntoFrame, applyTemplate, toggleSpreadEl,
+  addTextEl, addStamp, textItems, setTextItem, setTab, roleLabel,
+  buildPrintDom, printPages, buildImposition, miniPaperScale, renderMiniPreview, printMini,
+  backupPayload, validateBackup, makeBackup, restoreDoc, offerRestore, checkBackupReminder,
+  saveNow, loadAutosave, markDirty,
+  openFullscreen, closeFullscreen, fsStep, renderFullscreen,
+  updateMobile, openDrawer, closeDrawers,
+  attachAudio, setFormat, thumbFlags,
+  _setDoc(d){ doc=migrateDoc(d); ZineIt.doc=doc; state.cur=0; state.sel=null; syncSettingsUI(); renderAll(); },
+  _startElDrag:startElDrag, _startResize:startResize,
+  _onPointerMove:onPointerMove, _onPointerUp:onPointerUp,
+  _onCanvasPointerDown:onCanvasPointerDown, _onCanvasPointerUp:onCanvasPointerUp,
+  _onKeyDown:onKeyDown,
+};
+window.ZineIt = ZineIt;
+
+/* the script sits at the end of <body>, so the DOM is fully parsed here */
+init();
+
+})();
+</script>
+</body>
+</html>
