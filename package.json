@@ -4,7 +4,9 @@
   "description": "ZineIt — fully local zine & photobook layout tool by Storitellah",
   "private": true,
   "scripts": {
-    "test": "node tests/run.js"
+    "test": "node tests/run.js && node tests/home-archive.test.js",
+    "test:zineit": "node tests/run.js",
+    "test:home-archive": "node tests/home-archive.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"
